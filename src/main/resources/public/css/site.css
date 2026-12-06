@@ -240,3 +240,62 @@ dialog.ask .row{justify-content:center;margin-top:1.4rem}
 .code-pill{display:inline-flex;align-items:center;gap:.5rem;font:700 .9rem var(--disp);letter-spacing:.06em;border:1px dashed var(--line-2);border-radius:.7rem;padding:.3rem .4rem .3rem .75rem;background:var(--glass)}
 .code-pill button{border:0;background:var(--glass-2);color:var(--text);font:600 .78rem var(--body);letter-spacing:0;border-radius:.5rem;padding:.25rem .55rem;cursor:pointer}
 .code-pill button:hover{background:var(--text);color:var(--on-text)}
+
+/* ==========================================================================
+   Scènes 3D (accueil « Envol » et cabine du plan)
+   ========================================================================== */
+.gl3d{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;z-index:0}
+/* Cadre de hublot : paroi de cabine dessinée autour d'une ouverture ovale */
+.hublot{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;visibility:hidden;display:grid;place-items:center;overflow:hidden}
+.hublot::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(25,35,55,.32) 100%)}
+.hb-win{position:relative;width:min(46vmin,23rem);aspect-ratio:.7;border-radius:47%/35%;transform:scale(calc(1.7 - var(--hb,0)*.7));
+  box-shadow:0 0 0 220vmax #e4e8ee,inset 0 0 0 1.2rem #f5f7fa,inset 0 0 0 1.45rem #c4ccd8,inset 0 .8rem 2.6rem rgba(0,0,0,.4)}
+.hb-win::before{content:"";position:absolute;left:1.2rem;right:1.2rem;top:1.2rem;height:9%;border-radius:40% 40% .3rem .3rem/100% 100% .3rem .3rem;background:linear-gradient(#eef1f5,#d9dfe7);box-shadow:0 .25rem .6rem rgba(0,0,0,.18)}
+.hb-win i{position:absolute;inset:1.45rem;border-radius:inherit;background:linear-gradient(155deg,rgba(255,255,255,.22),transparent 38%,transparent 70%,rgba(255,255,255,.08))}
+.seat-tip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;font-size:.85rem;font-weight:600;padding:.35rem .7rem;border-radius:.6rem;background:var(--pop);border:1px solid var(--line-2);color:var(--text);box-shadow:0 .6rem 1.4rem var(--shadow);white-space:nowrap}
+.hb-bar{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:1rem;padding:.5rem .5rem .5rem 1.1rem;border-radius:999px;background:var(--pop);border:1px solid var(--line-2);font-weight:600;font-size:.92rem;box-shadow:0 1rem 2rem var(--shadow);white-space:nowrap}
+
+/* ==========================================================================
+   Carte d'embarquement
+   ========================================================================== */
+dialog.bp{width:min(46rem,94vw);padding:0;background:transparent;border:0;box-shadow:none;overflow:visible}
+.bp-card{display:grid;grid-template-columns:minmax(0,1fr) 13rem;color:#0B2240;background:#fff;border-radius:1.4rem;overflow:hidden;box-shadow:0 2.5rem 5rem rgba(0,0,0,.45);
+  -webkit-mask-image:radial-gradient(circle at calc(100% - 13rem) 0,transparent .8rem,#000 .82rem),radial-gradient(circle at calc(100% - 13rem) 100%,transparent .8rem,#000 .82rem);-webkit-mask-composite:source-in;
+  mask-image:radial-gradient(circle at calc(100% - 13rem) 0,transparent .8rem,#000 .82rem),radial-gradient(circle at calc(100% - 13rem) 100%,transparent .8rem,#000 .82rem);mask-composite:intersect}
+@media (prefers-reduced-motion:no-preference){dialog.bp[open] .bp-card{animation:bpPrint 1.1s cubic-bezier(.2,.7,.2,1) both}dialog.bp[open] .bp-stub{animation:bpStub .9s .5s cubic-bezier(.2,.7,.2,1) both}}
+@keyframes bpPrint{from{clip-path:inset(0 0 100% 0);transform:translateY(-1.5rem)}to{clip-path:inset(0 0 0 0);transform:none}}
+@keyframes bpStub{from{transform:translateX(-1rem) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
+.bp-main{padding:1.5rem 1.7rem 1.6rem;display:grid;gap:1.2rem}
+.bp-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;font:600 .78rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:#4A6082}
+.bp-top b{display:flex;align-items:center;gap:.5rem;font:700 .95rem var(--disp);letter-spacing:-.01em;text-transform:none;color:#0B2240}
+.bp-top b i{width:1.7rem;height:1.7rem;border-radius:.55rem;background:#FF7A1A;display:grid;place-items:center}
+.bp-top b svg{width:.95rem;fill:#06172B;transform:rotate(45deg)}
+.bp-route{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1rem}
+.bp-route b{display:block;font:700 clamp(2rem,6vw,2.9rem)/1 var(--disp);letter-spacing:-.04em}
+.bp-route small{display:block;color:#4A6082;font-size:.88rem;margin-top:.25rem}
+.bp-route .r{text-align:right}
+.bp-path{position:relative;height:0;border-top:2px dashed #b8c4d6}
+.bp-path svg{position:absolute;left:50%;top:0;width:1.6rem;fill:#FF7A1A;transform:translate(-50%,-50%) rotate(90deg)}
+.bp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem 1.2rem}
+.bp-grid span{display:block;font:600 .72rem var(--body);letter-spacing:.1em;text-transform:uppercase;color:#6A7E9C}
+.bp-grid b{display:block;font-weight:700;font-size:1.02rem;margin-top:.15rem;overflow-wrap:anywhere}
+.bp-stub{border-left:2px dashed #c9d3e1;padding:1.5rem 1.2rem;display:grid;gap:.7rem;align-content:center;justify-items:center;text-align:center;background:linear-gradient(#fff7ef,#fff)}
+.bp-stub .bp-seat{font:700 3rem/1 var(--disp);letter-spacing:-.04em;color:#FF7A1A}
+.bp-stub span{font:600 .72rem var(--body);letter-spacing:.1em;text-transform:uppercase;color:#6A7E9C}
+.bp-stub canvas{width:100%;height:4.2rem;display:block}
+.bp-stub code{font:700 .95rem var(--disp);letter-spacing:.14em}
+.bp-actions{display:flex;justify-content:center;gap:.6rem;margin-top:1.1rem;flex-wrap:wrap}
+@media (max-width:640px){
+  .bp-card{grid-template-columns:1fr;-webkit-mask-image:none;mask-image:none}
+  .bp-stub{border-left:0;border-top:2px dashed #c9d3e1;grid-template-columns:auto 1fr;text-align:left;justify-items:start}
+  .bp-stub canvas{grid-column:1/-1}
+  .bp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Impression : seule la carte d'embarquement */
+@media print{
+  body.print-bp>*:not(dialog.bp){display:none!important}
+  body.print-bp{background:#fff!important}
+  body.print-bp dialog.bp{position:static;box-shadow:none}
+  body.print-bp .bp-actions{display:none}
+  body.print-bp .bp-card{box-shadow:none;border:1px solid #ccd5e2}
+}

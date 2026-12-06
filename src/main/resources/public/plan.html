@@ -48,6 +48,13 @@ h1{font-size:clamp(1.5rem,3vw,2.3rem)}
 .kbd-hint{font-size:.82rem;color:var(--mute);text-align:center;padding-inline:var(--pad)}
 .kbd-hint kbd{font:600 .75rem var(--body);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:.35rem;padding:.05rem .35rem;background:var(--glass)}
 @media (hover:none){.kbd-hint{display:none}}
+/* Cabine 3D : le canevas remplace l'avion dessiné ; « Plan 2D » revient au plan accessible au clavier */
+.stage.three{overflow:hidden;border-block:1px solid var(--line)}
+.stage.three .pbox{display:none}
+.stage.three.flat .pbox{display:block}
+.stage.three.flat .gl3d,.stage.three.flat .hublot,.stage.three.flat .seat-tip,.stage.three.flat .hb-bar{display:none!important}
+.stage.three:not(.flat)~.kbd-hint .k2d{display:none}
+.stage.three.flat~.kbd-hint .k3d,.stage:not(.three)~.kbd-hint .k3d{display:none}
 
 /* Panneau de réservation : bandeau centré en bas de l'écran */
 .side{width:min(64rem,calc(100% - 2*var(--pad)));margin:0 auto;padding:1.2rem 1.6rem 1.3rem;max-height:40vh;overflow:auto;display:flex;justify-content:center;
@@ -93,7 +100,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem}dt{color:var(--m
   <div class="top">
     <div><h1>Plan de l'avion</h1><div id="net" role="status" style="font-size:.92rem;color:var(--mute);margin-top:.5rem"></div></div>
     <div><label for="flight">Vol</label><select id="flight"></select></div>
-    <div><button class="btn g" id="findSeat" type="button">Trouver une place libre</button></div>
+    <div class="row"><button class="btn g" id="findSeat" type="button">Trouver une place libre</button><button class="btn g" id="mode" type="button" hidden aria-pressed="false">Plan 2D</button></div>
     <div class="stats" aria-live="polite">
       <span><i style="background:var(--free)"></i><b id="nFree">0</b> libres</span>
       <span><i style="background:var(--taken)"></i><b id="nTaken">0</b> occupées</span>
@@ -104,7 +111,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem}dt{color:var(--m
   <div class="stage" id="stage" aria-label="Plan de l'avion, vue de dessus">
     <div class="pbox" id="pbox"><div class="plane" id="plane"><div class="wing u"></div><div class="wing d"></div><div class="fus" id="fus" role="group" aria-label="Sièges : flèches pour se déplacer, Entrée pour choisir"><div class="cock"></div></div></div></div>
   </div>
-  <p class="kbd-hint">Au clavier : <kbd>Tab</kbd> jusqu'au plan, <kbd>←</kbd><kbd>→</kbd> rangées, <kbd>↑</kbd><kbd>↓</kbd> sièges, <kbd>Entrée</kbd> pour choisir.</p>
+  <p class="kbd-hint"><span class="k3d">Cliquez sur un siège de la cabine. Au clavier, passez en « Plan 2D ». </span><span class="k2d">Au clavier : <kbd>Tab</kbd> jusqu'au plan, <kbd>←</kbd><kbd>→</kbd> rangées, <kbd>↑</kbd><kbd>↓</kbd> sièges, <kbd>Entrée</kbd> pour choisir.</span></p>
 
   <aside class="side" id="side" aria-live="polite"></aside>
 </main>
@@ -126,6 +133,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem}dt{color:var(--m
 </dialog>
 
 <script src="/js/site.js"></script>
+<!-- Cabine 3D (Three.js + modèle A320). Sans WebGL, le plan dessiné reste affiché. -->
+<script type="module" src="/js/3d/cabine3d.js"></script>
 <script>
 const {$, esc, call, session} = BV;
 let flightList = [], fid = null, ROWS = 24, LETTERS = ['A','B','C','D','E','F'], taken = new Set(), sel = null, role = null, login = null, token = null;
@@ -196,7 +205,26 @@ function draw(){
   }
   $('nTaken').textContent = taken.size; $('nFree').textContent = ROWS * LETTERS.length - taken.size;
   fit();
+  if (window.BVCabin3D) BVCabin3D.sync();
 }
+/* Interface avec la cabine 3D (js/cabine3d.min.js) */
+window.BVPlan = {
+  state: () => ({rows: ROWS, letters: LETTERS, taken: [...taken], mine: Object.keys(mine).filter(k => k.startsWith(fid + ':')).map(k => k.split(':')[1]), sel}),
+  pick: id => { sel = cursor = id; editing = false; editData = null; draw(); panel(); }
+};
+const is3d = () => window.BVCabin3D && !$('stage').classList.contains('flat');
+const seatView = id => is3d() ? '<button class="btn g" id="sv" type="button">Vue depuis ce siège</button>' : '';
+function bindSeatView(id){ const b = $('sv'); if (b) b.onclick = () => { BVCabin3D.view(id); $('stage').scrollIntoView({behavior: 'smooth', block: 'center'}); }; }
+addEventListener('bvcabin3d', () => {
+  const m = $('mode'); m.hidden = false;
+  m.onclick = () => {
+    const flat = $('stage').classList.toggle('flat');
+    m.textContent = flat ? 'Vue 3D' : 'Plan 2D'; m.setAttribute('aria-pressed', flat);
+    if (flat){ if (BVCabin3D.inSeat) BVCabin3D.back(); fit(); const s = seats[sel] || seats[cursor] || seats['1' + LETTERS[0]]; if (s) s.focus(); }
+    panel();
+  };
+  panel();
+});
 /* Flèches : ← → changent de rangée, ↑ ↓ de siège dans la rangée, Début/Fin vont aux extrémités */
 $('fus').addEventListener('keydown', e => {
   const id = e.target.dataset && e.target.dataset.id; if (!id) return;
@@ -272,7 +300,9 @@ async function panel(){
     }
     side.innerHTML = '<div class="sd">' + ID(id, 'm', 'Votre réservation') + '<div class="sd-main"><p>Réservée au nom de <b>' + esc(reservation.name) + '</b>.</p>' +
       '<p class="fine">' + ICON_OK + '<span>Code de réservation <span class="code-pill">' + esc(reservation.code) + '<button type="button" id="cp">Copier</button></span><br>Notez-le : avec le vol et la place, il permet de retrouver la réservation sur un autre appareil.</span></p>' +
-      '<div class="msg" id="m"></div><div class="row"><button class="btn" id="edit" type="button">Modifier</button><button class="btn d" id="cx" type="button">Annuler la réservation</button><a class="btn g" href="/#reservations">Mes réservations</a></div></div></div>';
+      '<div class="msg" id="m"></div><div class="row"><button class="btn" id="bp" type="button">Carte d’embarquement</button><button class="btn g" id="edit" type="button">Modifier</button>' + seatView(id) + '<button class="btn d" id="cx" type="button">Annuler la réservation</button></div></div></div>';
+    bindSeatView(id);
+    $('bp').onclick = () => showPass(id);
     $('cp').onclick = () => copyCode(reservation.code);
     $('edit').onclick = () => BV.busy($('edit'), () => beginEdit(id));
     $('cx').onclick = () => cancel(id, reservation.code, $('cx')); return;
@@ -289,7 +319,8 @@ async function panel(){
       '<div><label for="pp">Téléphone <span class="opt">(facultatif)</span></label><div class="ctl">' + IC.tel + '<input id="pp" type="tel" autocomplete="tel" placeholder="+225 07 00 00"></div></div>' +
       '<div><label for="pe">E-mail <span class="opt">(facultatif)</span></label><div class="ctl">' + IC.mail + '<input id="pe" type="email" autocomplete="email" placeholder="nom@mail.ci"></div></div></div>' +
       '<div class="msg" id="m" role="status"></div>' +
-      '<div class="row"><button class="btn" id="bk" type="button">Réserver la place ' + id + '</button><span class="fine">' + ICON_OK + 'Annulable à tout moment depuis « Mes réservations ».</span></div></div></div>';
+      '<div class="row"><button class="btn" id="bk" type="button">Réserver la place ' + id + '</button>' + seatView(id) + '<span class="fine">' + ICON_OK + 'Annulable à tout moment depuis « Mes réservations ».</span></div></div></div>';
+    bindSeatView(id);
     if (matchMedia('(hover: hover)').matches) $('pn').focus({preventScroll: true});   // pas sur mobile : le clavier masquerait le plan
     $('pn').addEventListener('keydown', e => { if (e.key === 'Enter') $('bk').click(); });
     $('bk').onclick = () => BV.busy($('bk'), async () => {
@@ -300,6 +331,7 @@ async function panel(){
         const phone = $('pp').value;
         const r = await call('POST', '/api/flights/' + fid + '/reservations', {seat: id, name, phone, email});
         mine[key(id)] = {code: r.cancelCode, name, phone, email}; saveMine(); await load();
+        showPass(id);
         flash(r.verified === false ? 'Place ' + id + ' enregistrée. Une autre agence est injoignable : la vérification sera refaite automatiquement.' : 'Place ' + id + ' réservée. Votre code : ' + r.cancelCode + '.');
       }catch(e){ msg(e.message, 1); if (e.status === 409) await load(); }
     }); return;
@@ -328,6 +360,10 @@ async function cancel(id, code, btn){
       delete mine[key(id)]; saveMine(); sel = null; await load(); flash('Réservation de la place ' + id + ' annulée.');
     }catch(e){ msg(e.message, 1); }
   });
+}
+function showPass(id){
+  const f = meta(), r = mine[key(id)]; if (!f || !r) return;
+  BV.pass({id: f.id, route: f.route, departure: f.departure, seat: id, name: r.name, code: r.code, rows: ROWS});
 }
 async function copyCode(code){
   try{ await navigator.clipboard.writeText(code); flash('Code ' + code + ' copié.'); }

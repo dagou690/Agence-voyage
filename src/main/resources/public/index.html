@@ -174,11 +174,15 @@ html.intro body{overflow:hidden}
 .fly-prog i{display:block;height:100%;width:calc(var(--fp,0)*100%);background:var(--orange)}
 
 /* Version 3D : le canevas occupe toute la section, textes au-dessus */
-.fly-gl{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s}
-.fly3d .fly-gl{opacity:1}
-.fly-cap,.fly-gauges{position:relative;z-index:1}
+.fly-pin .gl3d{pointer-events:none;animation:glIn .9s ease both}
+@keyframes glIn{from{opacity:0}}
+.fly-cap,.fly-gauges{position:relative;z-index:3}
 .fly3d .fly-stage>svg,.fly3d .runway,.fly3d .cloud{display:none}
-.fly3d .fly-cap h2,.fly3d .fly-cap p,.fly3d .gauge{text-shadow:0 1px 18px var(--abyss),0 0 2px var(--abyss)}
+/* Sur la scène de jour (nuages clairs), textes posés sur des cartes vitrées sombres */
+.fly3d .fly-cap article{background:rgba(6,20,38,.62);border:1px solid rgba(255,255,255,.14);border-radius:1.4rem;padding:1.5rem 1.6rem;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#EAF2FF;max-width:26rem}
+.fly3d .fly-cap p{color:#B9C8DE}
+.fly3d .fly-gauges{background:rgba(6,20,38,.55);border:1px solid rgba(255,255,255,.14);border-radius:1.4rem;padding:1.2rem 1.4rem;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#EAF2FF;justify-self:end}
+.fly3d .gauge span,.fly3d .gauge b small{color:#9FB3CF}
 
 /* ---------- Pourquoi Baobab : cartes ---------- */
 .why{margin-top:2.6rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
@@ -232,6 +236,9 @@ html.intro body{overflow:hidden}
   .fly-pin{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;padding-block:5.5rem 1.2rem;gap:.6rem}
   .fly-cap{min-height:8.5rem}
   .fly-cap h2{font-size:1.5rem;margin-top:.4rem}.fly-cap p{margin-top:.5rem;font-size:.95rem}
+  .fly-cap article{top:0;transform:translateY(1rem)}.fly-cap article.on{transform:none}
+  .fly3d .fly-cap article{padding:1rem 1.15rem;max-width:none}
+  .fly-cap .row{margin-top:.8rem!important}.fly-cap .row .btn.g{display:none}
   .fly-stage{height:auto;min-height:0;align-self:stretch}
   .fly-gauges{grid-auto-flow:column;justify-content:space-between;justify-items:start;text-align:left}
   .fly-prog{display:none}
@@ -324,12 +331,12 @@ html.intro body{overflow:hidden}
   </div>
 </section>
 
-<section class="fly" id="envol" aria-label="De l'assemblage au décollage">
+<section class="fly" id="envol" aria-label="Au-dessus des nuages, la cabine, puis la vue depuis un siège">
   <div class="fly-pin" id="flyPin">
     <div class="fly-cap" id="flyCap">
-      <article class="on"><span class="k">01 · Préparation</span><h2>Chaque pièce à sa place.</h2><p>Un appareil, 24 rangées, 144 sièges. Faites défiler pour l'assembler.</p></article>
-      <article><span class="k">02 · Cabine</span><h2>Votre siège, en direct.</h2><p id="flyCabin">Le toit s'ouvre sur la cabine du prochain vol : en vert les places libres, en rose les places prises, toutes agences confondues.</p></article>
-      <article><span class="k">03 · Décollage</span><h2>Abidjan. Puis le monde.</h2><p>Plus qu'à choisir votre destination.</p><div class="row" style="margin-top:1.4rem"><a class="btn" href="#vols">Choisir mon vol</a></div></article>
+      <article class="on"><span class="k">01 · Croisière</span><h2>Au-dessus des nuages.</h2><p>Onze mille mètres plus haut, la cabine vous attend. Faites défiler pour y entrer.</p></article>
+      <article><span class="k">02 · Cabine</span><h2>Trois zones, une seule cabine.</h2><p id="flyCabin">En vert les places libres, en rose les places prises, toutes agences confondues.</p></article>
+      <article><span class="k">03 · Votre hublot</span><h2 id="flyDiveT">La vue depuis votre siège.</h2><p id="flyDiveP">Choisissez une place côté hublot et profitez de la vue.</p><div class="row" style="margin-top:1.4rem"><a class="btn" id="flyDiveA" href="/plan.html">Réserver ce siège</a><a class="btn g" href="#vols">Tous les vols</a></div></article>
     </div>
     <div class="fly-stage">
       <div class="runway" aria-hidden="true"></div>
@@ -361,8 +368,8 @@ html.intro body{overflow:hidden}
       </svg>
     </div>
     <div class="fly-gauges" aria-hidden="true">
-      <div class="gauge"><span>Vitesse</span><b id="gSpd">0<small>km/h</small></b></div>
-      <div class="gauge"><span>Altitude</span><b id="gAlt">0<small>m</small></b></div>
+      <div class="gauge"><span id="gL1">Altitude</span><b id="gV1">11 000<small>m</small></b></div>
+      <div class="gauge"><span id="gL2">Vitesse</span><b id="gV2">830<small>km/h</small></b></div>
       <div class="fly-prog"><i></i></div>
     </div>
   </div>
@@ -435,7 +442,7 @@ html.intro body{overflow:hidden}
 
 <script src="/js/site.js"></script>
 <!-- Avion 3D réaliste (Three.js + modèle A320). Sans WebGL, l'avion dessiné en SVG reste affiché. -->
-<script type="module" src="/js/envol3d.min.js"></script>
+<script type="module" src="/js/3d/envol3d.js"></script>
 <script>
 const {$, esc, call, mine} = BV;
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
@@ -714,18 +721,42 @@ const reveal = new IntersectionObserver(es => es.forEach(e => {
 }), {rootMargin: '0px 0px -12% 0px'});
 document.querySelectorAll('.rv, #cta').forEach(el => reveal.observe(el));
 
-/* ---------- Envol : l'avion s'assemble, ouvre sa cabine puis décolle au fil du défilement ---------- */
+/* ---------- Envol : croisière, visite de la cabine, puis vue depuis un siège hublot ----------
+   La scène 3D (js/3d/envol3d.js) lit window.BVFly ; l'avion SVG ci-dessous sert de repli sans WebGL. */
 window.BVFly = window.BVFly || {p: 0};
 const Fly = (function(){
-  const sec = $('envol'), pin = $('flyPin'), caps = [...$('flyCap').children], clouds = [...sec.querySelectorAll('.cloud')];
+  const sec = $('envol'), pin = $('flyPin'), caps = [...$('flyCap').children];
   const P = id => $(id), parts = {wl: P('pWingL'), wr: P('pWingR'), en: P('pEng'), tl: P('pTail'), bd: P('pBody'), rf: P('pRoof')};
   const seg = (p, a, b) => clamp((p - a)/(b - a), 0, 1), ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2;
-  let cap = 0;
-  /* Cabine : 24 rangées de 3 + 3 sièges, colorées avec les places réelles du prochain vol */
-  function cabin(rows, letters, taken){
-    window.BVFly.cabin = {rows, letters, taken: taken || []}; dispatchEvent(new Event('bvcabin'));   // pour la version 3D
-    const g = $('pSeats'), w = 6.4, h = 10, step = 322/rows, set = new Set(taken || []);
-    const xs = [176, 183.4, 190.8, 202.8, 210.2, 217.6];
+  const ZONES = [['Avant', 1, 8], ['Milieu', 9, 16], ['Arrière', 17, 24]];
+  let cap = 0, data = {rows: 24, letters: ['A','B','C','D','E','F'], taken: [], flight: null}, gauges = '';
+  const gauge = (l1, v1, u1, l2, v2, u2) => {
+    const k = [l1, v1, l2, v2].join('|'); if (k === gauges) return; gauges = k;
+    $('gL1').textContent = l1; $('gV1').innerHTML = esc(v1) + (u1 ? '<small>' + u1 + '</small>' : '');
+    $('gL2').textContent = l2; $('gV2').innerHTML = esc(v2) + (u2 ? '<small>' + u2 + '</small>' : '');
+  };
+  /* Siège de la plongée : une vraie place hublot libre, de préférence au niveau de l'aile */
+  function pickDive(){
+    const t = new Set(data.taken), free = id => !t.has(id), rows = [];
+    for (let r = 9; r <= 16; r++) rows.push(r);
+    for (let r = 1; r <= data.rows; r++) if (r < 9 || r > 16) rows.push(r);
+    for (const r of rows) for (const l of ['F', 'A']) if (free(r + l)) return r + l;
+    for (let r = 1; r <= data.rows; r++) for (const l of data.letters) if (free(r + l)) return r + l;
+    return '12F';
+  }
+  function cabin(rows, letters, taken, flight){
+    data = {rows, letters, taken: taken || [], flight: flight || data.flight};
+    const dive = pickDive();
+    window.BVFly.cabin = {rows, letters, taken: data.taken}; window.BVFly.dive = dive;
+    dispatchEvent(new Event('bvcabin'));
+    if (data.flight){
+      const f = data.flight, side = /[AF]$/.test(dive) ? 'côté hublot' : '';
+      $('flyDiveT').textContent = 'La vue depuis le ' + dive + '.';
+      $('flyDiveP').textContent = 'Ce siège ' + side + ' est libre en ce moment sur le vol ' + f.id + ' vers ' + dest(f) + '. Il peut être à vous.';
+      $('flyDiveA').href = '/plan.html?flight=' + encodeURIComponent(f.id) + '&seat=' + encodeURIComponent(dive);
+    }
+    /* repli SVG */
+    const g = $('pSeats'), w = 6.4, h = 10, step = 322/rows, set = new Set(data.taken), xs = [176, 183.4, 190.8, 202.8, 210.2, 217.6];
     let s = '';
     for (let i = 0; i < rows; i++) letters.forEach((l, j) => {
       s += '<rect class="pl-seat' + (set.has((i + 1) + l) ? ' t' : '') + '" x="' + (xs[j] || 176) + '" y="' + (133 + i*step).toFixed(1) + '" width="' + w + '" height="' + h + '" rx="1.6"/>';
@@ -733,33 +764,28 @@ const Fly = (function(){
     g.innerHTML = s;
   }
   cabin(24, ['A','B','C','D','E','F'], []);
-  function set(el, tf, op){ el.style.transform = tf; el.style.transformBox = 'view-box'; if (op != null) el.style.opacity = op; }
+  function zoneFree(z){ const t = new Set(data.taken); let n = 0; for (let r = z[1]; r <= z[2]; r++) data.letters.forEach(l => { if (!t.has(r + l)) n++; }); return n; }
   function update(){
     const r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight;
-    const p = still ? .6 : clamp(-r.top/(span || 1), 0, 1);
-    window.BVFly.p = p;   // lu par la scène 3D (js/envol3d.min.js)
-    /* 1. Assemblage */
-    const b = ease(seg(p, 0, .16)), w = ease(seg(p, .04, .28)), t = ease(seg(p, .08, .26)), e = ease(seg(p, .14, .32));
-    set(parts.bd, 'translateY(' + ((1 - b)*60) + 'px) scale(1,' + (.7 + .3*b) + ')', b);
-    parts.bd.style.transformOrigin = '200px 290px';
-    set(parts.wl, 'translate(' + (-(1 - w)*320) + 'px,' + (-(1 - w)*70) + 'px) rotate(' + (-(1 - w)*18) + 'deg)', w);
-    set(parts.wr, 'translate(' + ((1 - w)*320) + 'px,' + (-(1 - w)*70) + 'px) rotate(' + ((1 - w)*18) + 'deg)', w);
-    parts.wl.style.transformOrigin = '172px 270px'; parts.wr.style.transformOrigin = '228px 270px';
-    set(parts.tl, 'translateY(' + ((1 - t)*260) + 'px)', t);
-    set(parts.en, 'translateY(' + (-(1 - e)*260) + 'px)', e);
-    /* 2. Le toit s'efface : la cabine apparaît */
-    const o = ease(seg(p, .36, .56));
-    set(parts.rf, 'translateY(' + (-o*40) + 'px)', b*Math.max(0, 1 - o*1.8));
-    parts.rf.style.transformOrigin = '200px 290px';
-    /* 3. Roulage puis décollage */
-    const roll = Math.pow(seg(p, .56, .8), 2), tk = ease(seg(p, .66, .98));
-    pin.style.setProperty('--tk', tk.toFixed(4)); pin.style.setProperty('--rw', (roll*2400).toFixed(1)); pin.style.setProperty('--fp', p.toFixed(4));
-    clouds.forEach(c => { c.style.transform = 'translateY(' + (tk*(+c.dataset.k)*95) + 'vh)'; });
-    const spd = p < .56 ? 0 : p < .8 ? 290*seg(p, .56, .8) : 290 + 580*seg(p, .8, 1);
-    $('gSpd').firstChild.nodeValue = Math.round(spd).toLocaleString('fr-FR');
-    $('gAlt').firstChild.nodeValue = (Math.round(tk*11000/10)*10).toLocaleString('fr-FR');
-    const c = still ? 1 : p < .34 ? 0 : p < .64 ? 1 : 2;
+    const p = still ? .5 : clamp(-r.top/(span || 1), 0, 1);
+    window.BVFly.p = p;
+    pin.style.setProperty('--fp', p.toFixed(4));
+    /* repli SVG : l'avion est assemblé, le toit s'efface pendant la visite de la cabine */
+    const o = ease(seg(p, .22, .3));
+    parts.rf.style.opacity = 1 - o;
+    const c = still ? 1 : p < .24 ? 0 : p < .62 ? 1 : 2;
     if (c !== cap){ caps[cap].classList.remove('on'); caps[c].classList.add('on'); cap = c; }
+    /* jauges et légende selon l'étape */
+    if (c === 0) gauge('Altitude', '11\u202f000', 'm', 'Vitesse', '830', 'km/h');
+    else if (c === 1){
+      const z = ZONES[p < .37 ? 0 : p < .49 ? 1 : 2], n = zoneFree(z);
+      gauge('Zone', z[0], '', 'Places libres', String(n), '/ ' + ((z[2] - z[1] + 1)*data.letters.length));
+      const txt = 'Zone ' + z[0].toLowerCase() + ', rangées ' + z[1] + ' à ' + z[2] + ' : ' + n + ' place' + (n > 1 ? 's' : '') + ' libre' + (n > 1 ? 's' : '') + (data.flight ? ' sur le vol ' + data.flight.id : '') + '. En vert les places libres, en rose les places prises.';
+      if ($('flyCabin').textContent !== txt) $('flyCabin').textContent = txt;
+    } else {
+      const d = window.BVFly.dive || '12F', l = d.slice(-1);
+      gauge('Siège', d, '', 'Place', /[AF]/.test(l) ? 'Hublot' : /[CD]/.test(l) ? 'Couloir' : 'Milieu', '');
+    }
   }
   return {update, cabin};
 })();
@@ -788,8 +814,7 @@ async function init(){
   const next = [...flights].sort((a, b) => a.departure.localeCompare(b.departure))[0];
   if (next){
     countTo($('nCab'), next.total);
-    Fly.cabin(next.seats.rows, next.seats.letters, next.seats.taken);
-    $('flyCabin').textContent = 'Voici la cabine du vol ' + next.id + ' vers ' + dest(next) + ' : ' + next.free + ' places libres en vert, ' + (next.total - next.free) + ' déjà prises en rose, toutes agences confondues.';
+    Fly.cabin(next.seats.rows, next.seats.letters, next.seats.taken, next);
   }
   applyFilter(false);
   renderRes();
@@ -836,10 +861,15 @@ function renderRes(){
     return '<div class="rs"><div class="tk-main"><span class="seatbadge">' + esc(seat) + '</span><div><b>' + esc(m[k].name) + '</b><br><small>' +
       esc(fid) + (f ? ', ' + esc(cities(f).join(' – ')) + ', ' + esc(fmt(f.departure)) : '') + '</small><br>' +
       '<span class="code-pill" title="Code de réservation">' + esc(m[k].code) + '<button type="button" data-c="' + esc(m[k].code) + '">Copier</button></span></div></div>' +
-      '<div class="tk-stub"><a class="btn g sm" href="/plan.html?flight=' + encodeURIComponent(fid) + '&seat=' + encodeURIComponent(seat) + '">Voir sur le plan</a>' +
+      '<div class="tk-stub">' + (f ? '<button class="btn sm" type="button" data-bp="' + esc(k) + '">Carte d’embarquement</button>' : '') +
+      '<a class="btn g sm" href="/plan.html?flight=' + encodeURIComponent(fid) + '&seat=' + encodeURIComponent(seat) + '">Voir sur le plan</a>' +
       '<a class="btn g sm" href="/plan.html?flight=' + encodeURIComponent(fid) + '&seat=' + encodeURIComponent(seat) + '&edit=1">Modifier</a>' +
       '<button class="btn d sm" type="button" data-k="' + esc(k) + '">Annuler</button></div></div>';
   }).join('');
+  $('res').querySelectorAll('[data-bp]').forEach(b => b.onclick = () => {
+    const k = b.dataset.bp, [fid, seat] = k.split(':'), f = flights.find(x => x.id === fid), r = mine.get()[k];
+    if (f && r) BV.pass({id: f.id, route: f.route, departure: f.departure, seat, name: r.name, code: r.code, rows: f.seats && f.seats.rows});
+  });
   $('res').querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
     try{ await navigator.clipboard.writeText(b.dataset.c); BV.toast('Code ' + b.dataset.c + ' copié.'); }
     catch(e){ BV.toast('Copie impossible : notez le code ' + b.dataset.c + '.', 'err'); }

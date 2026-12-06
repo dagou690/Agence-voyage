@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081A30">
+<script>try{var t=localStorage.getItem("bv_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>Baobab Voyages – Plan de l'avion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/site.css">
+<style>
+body.sub{padding-top:0;overflow-x:hidden}
+main{min-height:100vh;min-height:100svh;padding:5.9rem 0 0;display:flex;flex-direction:column;gap:.6rem}
+h1{font-size:clamp(1.5rem,3vw,2.3rem)}
+.top{display:flex;flex-wrap:wrap;gap:.8rem 2rem;align-items:end;justify-content:space-between;padding-inline:var(--pad)}
+.top select{min-width:16rem}
+.stats{display:flex;gap:1.3rem;font-size:.95rem;flex-wrap:wrap;color:var(--mute)}
+.stats b{color:var(--text)}
+.stats i{display:inline-block;width:.85rem;height:.85rem;border-radius:.25rem;margin-right:.45rem;vertical-align:-.1rem}
+.who{display:flex;align-items:center;gap:.8rem;font-size:.95rem;color:var(--mute);flex-wrap:wrap}
+#flash{padding-inline:var(--pad);min-height:1.2rem;margin:0}
+
+/* Le plan occupe tout l'écran disponible : l'avion est mis à l'échelle pour le remplir */
+.stage{flex:1 1 0;min-height:14rem;display:flex;overflow:auto;position:relative}
+.pbox{margin:auto;position:relative;flex:none}
+.plane{position:absolute;left:0;top:0;width:max-content;padding:2.8rem 0;transform-origin:0 0}
+.plane::before{content:"";position:absolute;inset:18% 4% 18% 4%;border-radius:50%;background:rgba(47,224,192,.1);filter:blur(40px)}
+.wing{position:absolute;left:36%;width:26%;height:5.6rem;background:linear-gradient(#8DA3C0,#667E9F)}
+.wing.u{top:-.4rem;clip-path:polygon(0 100%,100% 100%,35% 0,0 0)}
+.wing.d{bottom:-.4rem;clip-path:polygon(0 0,100% 0,35% 100%,0 100%)}
+.fus{position:relative;display:flex;align-items:center;gap:.28rem;padding:1.1rem 3.4rem 1.1rem 6.5rem;
+  background:linear-gradient(#F6F9FF,#DCE6F3 55%,#B9C9DD);border-radius:11rem 4rem 4rem 11rem/50%;
+  box-shadow:0 1.2rem 2.6rem rgba(0,0,0,.45),inset 0 0 0 .15rem rgba(255,255,255,.9)}
+.cock{position:absolute;left:1.6rem;top:50%;width:2.6rem;height:2.2rem;transform:translateY(-50%);border-radius:50% 20% 20% 50%;background:linear-gradient(#2B4C73,#0E2745)}
+.col{display:flex;flex-direction:column;gap:.28rem;align-items:center}
+.rn{font-size:.68rem;font-weight:600;color:#4C607C;height:.9rem;line-height:.9rem}
+.grp{display:flex;flex-direction:column;gap:.28rem}
+.aisle{height:1.1rem}
+.seat{width:2rem;height:1.9rem;border:0;border-radius:.55rem .25rem .25rem .55rem;background:var(--free);cursor:pointer;position:relative;
+  box-shadow:inset -.35rem 0 0 rgba(6,23,43,.25);transition:transform .15s,box-shadow .2s}
+.seat:hover{transform:scale(1.18);z-index:2}
+.seat.t{background:var(--taken)}
+.seat.m{background:var(--mine)}
+.seat.sel{outline:3px solid var(--ink);outline-offset:2px;z-index:3;box-shadow:inset -.35rem 0 0 rgba(6,23,43,.25),0 0 0 .55rem rgba(6,23,43,.18)}
+
+/* Panneau de réservation : bandeau centré en bas de l'écran */
+.side{width:min(64rem,calc(100% - 2*var(--pad)));margin:0 auto;padding:1.2rem 1.6rem 1.3rem;max-height:40vh;overflow:auto;display:flex;justify-content:center;
+  background:var(--pop-2);border:1px solid var(--line-2);border-bottom:0;border-radius:1.5rem 1.5rem 0 0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -1rem 3rem var(--shadow)}
+.sd{width:100%;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr);gap:1rem 2.2rem;align-items:center}
+.sd.one{grid-template-columns:minmax(0,34rem);justify-content:center;justify-items:center;text-align:center}
+.sd h2{font-size:1.15rem;margin:0}
+.sd p{color:var(--mute)}
+.sd p b{color:var(--text)}
+.sd-id{display:flex;align-items:center;gap:1rem;min-width:0}
+.sd-seat{flex:none;display:grid;place-items:center;min-width:4rem;height:4rem;border-radius:1.15rem;background:var(--free);color:var(--ink);font:700 1.25rem var(--disp);box-shadow:0 .7rem 1.5rem rgba(0,0,0,.18)}
+.sd-seat.m{background:var(--mine)}.sd-seat.t{background:var(--taken)}
+.sd-id small{display:block;color:var(--mute);font-size:.88rem;margin-top:.15rem}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}
+.tag{font-size:.8rem;border:1px solid var(--line-2);border-radius:999px;padding:.2rem .7rem;color:var(--mute);background:var(--glass);white-space:nowrap}
+.tag b{color:var(--text);font-weight:600}
+.sd-main{min-width:0;display:grid;gap:.8rem}
+.sd-main .lead2{color:var(--mute);font-size:.95rem}
+.ff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.ff .full{grid-column:1/-1}
+.ff .opt{font-weight:500;opacity:.75}
+.sd .row{justify-content:center}
+.sd.one .row{justify-content:center}
+.sd-main .row{justify-content:flex-start}
+.sd .msg{min-height:1.2rem}
+.sd dl{margin:0;text-align:left}
+.fine{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--mute)}
+.fine svg{width:1rem;height:1rem;flex:none;fill:none;stroke:var(--free-t);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem}dt{color:var(--mute)}dd{color:var(--text)}
+:root[data-theme="light"] .fus{box-shadow:0 1.2rem 2.4rem rgba(12,44,96,.22),inset 0 0 0 .15rem #fff,0 0 0 1px rgba(12,44,96,.2)}
+:root[data-theme="light"] .wing{background:linear-gradient(#B7C6DA,#8FA5C3)}
+@media (max-width:760px){
+  .side{padding:1rem;max-height:48vh}
+  .sd{grid-template-columns:1fr}
+  .ff{grid-template-columns:1fr}
+}
+.site-f{display:none}
+@media (max-width:700px){.top select{min-width:0;width:100%}.top>div:first-child{width:100%}}
+</style>
+</head>
+<body class="sub">
+<main>
+  <div class="top">
+    <div><h1>Plan de l'avion</h1><div id="net" role="status" style="font-size:.92rem;color:var(--mute);margin-top:.5rem"></div></div>
+    <div><label for="flight">Vol</label><select id="flight"></select></div>
+    <div><button class="btn g" id="findSeat" type="button">Trouver une place libre</button></div>
+    <div class="stats" aria-live="polite">
+      <span><i style="background:var(--free)"></i><b id="nFree">0</b> libres</span>
+      <span><i style="background:var(--taken)"></i><b id="nTaken">0</b> occupées</span>
+      <span><i style="background:var(--mine)"></i>Ma réservation</span>
+    </div>
+    <div class="who"><span id="who">Visiteur (accès client)</span><button class="btn g sm" id="loginBtn" type="button">Accès restreint</button></div>
+  </div>
+  <div class="msg" id="flash" role="status"></div>
+
+  <div class="stage" id="stage" tabindex="0" aria-label="Plan de l'avion, vue de dessus">
+    <div class="pbox" id="pbox"><div class="plane" id="plane"><div class="wing u"></div><div class="wing d"></div><div class="fus" id="fus"><div class="cock"></div></div></div></div>
+  </div>
+
+  <aside class="side" id="side" aria-live="polite"></aside>
+</main>
+
+<dialog id="dlg" class="dlg" aria-labelledby="dlgT">
+  <form method="dialog" id="loginForm">
+    <div class="head">
+      <div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></div>
+      <h2 id="dlgT">Accès restreint</h2>
+      <p>Réservé au personnel de l'agence et aux pilotes.</p>
+    </div>
+    <div><label for="u">Identifiant</label><div class="ctl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/></svg><input id="u" autocomplete="username" placeholder="Votre identifiant" required></div></div>
+    <div><label for="pw">Mot de passe</label><div class="ctl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><input id="pw" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required><button class="eye" type="button" id="eye" aria-label="Afficher le mot de passe"><svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6a9.7 9.7 0 0 1 1.4-.1c6.4 0 10 6.1 10 6.1a17 17 0 0 1-3.2 3.9M6.6 7.2A17 17 0 0 0 2 12s3.6 6.5 10 6.5c1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
+    <div class="msg err" id="lerr" role="alert"></div>
+    <button class="btn block" value="ok">Se connecter</button>
+    <button class="btn g block" value="cancel" formnovalidate>Annuler</button>
+    <div class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>Votre session se ferme automatiquement avec l'onglet.</div>
+  </form>
+</dialog>
+
+<script src="/js/site.js"></script>
+<script>
+const {$, esc, call, session} = BV;
+let flightList = [], fid = null, ROWS = 24, LETTERS = ['A','B','C','D','E','F'], taken = new Set(), sel = null, role = null, login = null, token = null;
+let mine = BV.mine.get();
+let editing = false, editData = null;
+const saveMine = () => BV.mine.set(mine);
+const key = id => fid + ':' + id, isMine = id => !!mine[key(id)];
+const flash = (t, bad) => { const f = $('flash'); f.className = 'msg ' + (bad ? 'err' : 'ok'); f.textContent = t || ''; };
+
+async function init(){
+  const fl = await call('GET', '/api/flights'); flightList = fl;
+  fl.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.id + ' · ' + f.route + ' · ' + f.departure; $('flight').appendChild(o); });
+  const qp = new URLSearchParams(location.search);
+  fid = fl.some(f => f.id === qp.get('flight')) ? qp.get('flight') : fl[0].id;
+  $('flight').value = fid;
+  $('flight').onchange = e => { fid = e.target.value; sel = null; editing = false; editData = null; flash(''); load(); };
+  await load();
+  const qs = qp.get('seat');
+  if (qs && /^\d{1,2}[A-F]$/.test(qs)){
+    sel = qs; draw();
+    if (qp.get('edit') === '1' && isMine(qs)) await beginEdit(qs);
+    else panel();
+  }
+  setInterval(refresh, 4000);   // voit en direct les réservations des autres agences et clients
+}
+async function fetchSeats(){
+  const d = await call('GET', '/api/flights/' + fid + '/seats');
+  ROWS = d.rows; LETTERS = d.letters; taken = new Set(d.taken);
+  $('net').textContent = 'Agence : ' + d.agency + (d.offline && d.offline.length ? ' · Injoignable : ' + d.offline.join(', ') + ' (places de cette agence non visibles)' : '');
+}
+$('findSeat').onclick = async () => {
+  try{ const r = await call('GET', '/api/flights/' + fid + '/free-seat'); sel = r.seat; flash('Première place libre : ' + r.seat + '.'); draw(); panel(); }
+  catch(e){ flash(e.message, 1); }
+};
+async function load(){ await fetchSeats(); draw(); panel(); }
+async function refresh(){
+  try{ const before = sel && taken.has(sel); await fetchSeats(); draw(); if (sel && taken.has(sel) !== before) panel(); }catch(e){}
+}
+
+function draw(){
+  const fus = $('fus'); [...fus.querySelectorAll('.col')].forEach(c => c.remove());
+  for (let n = 1; n <= ROWS; n++){
+    const col = document.createElement('div'); col.className = 'col'; col.innerHTML = '<div class="rn">' + n + '</div>';
+    const g1 = document.createElement('div'), g2 = document.createElement('div'); g1.className = 'grp'; g2.className = 'grp';
+    LETTERS.forEach((l, i) => {
+      const id = n + l, b = document.createElement('button'); b.type = 'button';
+      const st = isMine(id) ? 'm' : taken.has(id) ? 't' : '';
+      b.className = 'seat' + (st ? ' ' + st : '') + (sel === id ? ' sel' : '');
+      b.setAttribute('aria-label', 'Place ' + id + ', ' + (st === 'm' ? 'ma réservation' : st === 't' ? 'occupée' : 'libre'));
+      b.onclick = () => { sel = id; editing = false; editData = null; flash(''); draw(); panel(); };
+      (i < 3 ? g1 : g2).appendChild(b);
+    });
+    const a = document.createElement('div'); a.className = 'aisle'; col.append(g1, a, g2); fus.appendChild(col);
+  }
+  $('nTaken').textContent = taken.size; $('nFree').textContent = ROWS * 6 - taken.size;
+  fit();
+}
+
+function fit(){
+  const st = $('stage'), pl = $('plane'), box = $('pbox'); if (!st || !pl.offsetWidth) return;
+  const pw = pl.offsetWidth, ph = pl.offsetHeight, W = st.clientWidth - 16, H = st.clientHeight - 8;
+  const k = Math.min(2.6, Math.max(.62, Math.min(W/pw, H/ph)));
+  pl.style.transform = 'scale(' + k + ')'; box.style.width = pw*k + 'px'; box.style.height = ph*k + 'px';
+}
+addEventListener('resize', fit);
+if ('ResizeObserver' in window) new ResizeObserver(fit).observe($('stage'));
+const POS = {A:'Hublot', B:'Milieu', C:'Couloir', D:'Couloir', E:'Milieu', F:'Hublot'};
+const ICON_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>';
+const fmtDep = d => { const [a, t] = d.split(' '), [y, m, j] = a.split('-'); return j + '/' + m + '/' + y + ' à ' + t; };
+function meta(){ return flightList.find(f => f.id === fid) || null; }
+function seatTags(id){
+  const n = parseInt(id, 10), l = id.slice(-1), f = meta();
+  const zone = n <= ROWS/3 ? 'avant' : n > 2*ROWS/3 ? 'arrière' : 'milieu';
+  let h = '<div class="tags"><span class="tag">' + esc(POS[l] || 'Siège') + '</span><span class="tag">Rangée <b>' + n + '</b> sur ' + ROWS + '</span><span class="tag">Cabine ' + zone + '</span></div>';
+  if (f) h += '<div class="tags"><span class="tag"><b>' + esc(f.id) + '</b></span><span class="tag">' + esc(f.route) + '</span><span class="tag">' + esc(fmtDep(f.departure)) + '</span></div>';
+  return h;
+}
+const ID = (id, cls, sub) => '<div class="sd-id"><span class="sd-seat ' + cls + '">' + id + '</span><div><h2>Place ' + id + '</h2><small>' + sub + '</small>' + seatTags(id) + '</div></div>';
+async function panel(){
+  const side = $('side'), id = sel;
+  if (!id){
+    side.innerHTML = '<div class="sd one"><h2>Choisissez une place</h2><p>Cliquez sur un siège du plan. <b style="color:var(--free-t)">Vert</b> : libre. <b style="color:var(--taken-t)">Rouge</b> : occupé, détails réservés au personnel. <b style="color:var(--mine-t)">Jaune</b> : votre réservation.</p><p class="fine">' + ICON_OK + 'Ou laissez-nous vous proposer la première place libre.</p></div>';
+    return;
+  }
+  if (isMine(id)){
+    const reservation = mine[key(id)];
+    if (editing){
+      const data = editData || reservation;
+      const options = [];
+      for (let n = 1; n <= ROWS; n++) LETTERS.forEach(l => {
+        const seat = n + l;
+        if (seat === id || !taken.has(seat))
+          options.push('<option value="' + seat + '"' + (seat === id ? ' selected' : '') + '>' + seat + '</option>');
+      });
+      side.innerHTML = '<div class="sd">' + ID(id, 'm', 'Modification de la réservation') +
+        '<div class="sd-main"><p>Modifiez les informations du passager ou choisissez une autre place libre.</p>' +
+        '<div class="ff"><div class="full"><label for="editName">Nom du passager</label><input id="editName" autocomplete="name" value="' + esc(data.name || '') + '"></div>' +
+        '<div><label for="editPhone">Téléphone (facultatif)</label><input id="editPhone" type="tel" autocomplete="tel" value="' + esc(data.phone || '') + '"></div>' +
+        '<div><label for="editEmail">E-mail (facultatif)</label><input id="editEmail" type="email" autocomplete="email" value="' + esc(data.email || '') + '"></div>' +
+        '<div class="full"><label for="editSeat">Siège</label><select id="editSeat">' + options.join('') + '</select></div></div>' +
+        '<div class="msg" id="m" role="status"></div><div class="row"><button class="btn" id="saveEdit" type="button">Enregistrer</button>' +
+        '<button class="btn g" id="cancelEdit" type="button">Annuler les modifications</button></div></div></div>';
+      $('cancelEdit').onclick = () => { editing = false; editData = null; panel(); };
+      $('saveEdit').onclick = async () => {
+        const name = $('editName').value.trim();
+        if (!name){ msg('Saisissez le nom du passager.', 1); return; }
+        const newSeat = $('editSeat').value;
+        try{
+          const r = await call('PUT', '/api/flights/' + fid + '/reservations/' + id, {
+            seat: newSeat, name, phone: $('editPhone').value, email: $('editEmail').value
+          }, {'X-Cancel-Code': reservation.code});
+          delete mine[key(id)];
+          mine[key(r.seat)] = {code: reservation.code, name, phone: $('editPhone').value, email: $('editEmail').value};
+          saveMine(); sel = r.seat; editing = false; editData = null; await load();
+          flash(r.verified === false ? 'Réservation modifiée. Une agence est injoignable : la vérification sera refaite automatiquement.' : 'Réservation modifiée.');
+        }catch(e){ if (e.status === 409) await load(); flash(e.message, 1); }
+      };
+      return;
+    }
+    side.innerHTML = '<div class="sd">' + ID(id, 'm', 'Votre réservation') + '<div class="sd-main"><p>Réservée au nom de <b>' + esc(mine[key(id)].name) + '</b>. Gardez cette page ou retrouvez la place dans « Mes réservations ».</p><div class="msg" id="m"></div><div class="row"><button class="btn d" id="cx" type="button">Annuler la réservation</button><a class="btn g" href="/#reservations">Mes réservations</a></div></div></div>';
+    side.querySelector('.row').insertAdjacentHTML('afterbegin', '<button class="btn" id="edit" type="button">Modifier</button>');
+    $('edit').onclick = () => beginEdit(id);
+    $('cx').onclick = () => cancel(id, reservation.code); return;
+  }
+  if (!taken.has(id)){
+    const IC = {
+      user:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/></svg>',
+      tel:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l1.6 4.2-2.2 1.4a11 11 0 0 0 5 5l1.4-2.2L19 14.5V19a2 2 0 0 1-2 2A14 14 0 0 1 3 7a2 2 0 0 1 2-3z"/></svg>',
+      mail:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg>'
+    };
+    side.innerHTML = '<div class="sd">' + ID(id, '', 'Cette place est libre') +
+      '<div class="sd-main"><p class="lead2">Renseignez le passager : la place est bloquée dès la validation.</p>' +
+      '<div class="ff"><div><label for="pn">Nom du passager</label><div class="ctl">' + IC.user + '<input id="pn" autocomplete="name" placeholder="Prénom et nom"></div></div>' +
+      '<div><label for="pp">Téléphone <span class="opt">(facultatif)</span></label><div class="ctl">' + IC.tel + '<input id="pp" type="tel" autocomplete="tel" placeholder="+225 07 00 00"></div></div>' +
+      '<div><label for="pe">E-mail <span class="opt">(facultatif)</span></label><div class="ctl">' + IC.mail + '<input id="pe" type="email" autocomplete="email" placeholder="nom@mail.ci"></div></div></div>' +
+      '<div class="msg" id="m" role="status"></div>' +
+      '<div class="row"><button class="btn" id="bk" type="button">Réserver la place ' + id + '</button><span class="fine">' + ICON_OK + 'Annulable à tout moment depuis « Mes réservations ».</span></div></div></div>';
+    $('bk').onclick = async () => {
+      const name = $('pn').value.trim(); if (!name){ msg('Saisissez le nom du passager.', 1); return; }
+      try{
+        const phone = $('pp').value, email = $('pe').value;
+        const r = await call('POST', '/api/flights/' + fid + '/reservations', {seat: id, name, phone, email});
+        mine[key(id)] = {code: r.cancelCode, name, phone, email}; saveMine(); await load();
+        flash(r.verified === false ? 'Place ' + id + ' enregistrée. Une autre agence est injoignable : la vérification sera refaite automatiquement.' : 'Place ' + id + ' réservée.');
+      }catch(e){ msg(e.message, 1); if (e.status === 409) await load(); }
+    }; return;
+  }
+  if (!token){
+    side.innerHTML = '<div class="sd one">' + ID(id, 't', 'Place occupée') + '<p>Connectez-vous pour voir le passager.</p><div class="row"><button class="btn" id="lg" type="button">Accès restreint</button></div></div>';
+    $('lg').onclick = openLogin; return;
+  }
+  side.innerHTML = '<div class="sd one"><p>Chargement…</p></div>';
+  try{
+    const d = await call('GET', '/api/flights/' + fid + '/seats/' + id); if (sel !== id) return;
+    let h = '<div class="sd">' + ID(id, 't', 'Place occupée') + '<div class="sd-main"><dl><dt>Passager</dt><dd>' + esc(d.name) + '</dd>';
+    if (role === 'personnel') h += '<dt>Téléphone</dt><dd>' + esc(d.phone || '—') + '</dd><dt>E-mail</dt><dd>' + esc(d.email || '—') + '</dd>';
+    h += '</dl><p>Session : ' + esc(role) + '.</p><div class="msg" id="m"></div>';
+    if (role === 'personnel') h += '<div class="row"><button class="btn d" id="cx" type="button">Annuler la réservation</button></div>';
+    side.innerHTML = h + '</div></div>'; if ($('cx')) $('cx').onclick = () => cancel(id, null);
+  }catch(e){ if (e.status === 401){ setUser(null); panel(); } else side.innerHTML = '<div class="sd one"><p class="msg err">' + esc(e.message) + '</p></div>'; }
+}
+const msg = (t, bad) => { const m = $('m'); if (m){ m.className = 'msg ' + (bad ? 'err' : 'ok'); m.textContent = t; } };
+async function cancel(id, code){
+  try{
+    await call('DELETE', '/api/flights/' + fid + '/reservations/' + id, null, code ? {'X-Cancel-Code': code} : {});
+    delete mine[key(id)]; saveMine(); sel = null; await load(); flash('Réservation de la place ' + id + ' annulée.');
+  }catch(e){ msg(e.message, 1); }
+}
+async function beginEdit(id){
+  try{
+    const data = await call('GET', '/api/flights/' + fid + '/reservations/' + id, null, {'X-Cancel-Code': mine[key(id)].code});
+    if (sel !== id || !isMine(id)) return;
+    editData = data; editing = true; panel();
+  }catch(e){ flash(e.message, 1); }
+}
+
+/* ---------- Authentification (session partagée avec l'espace agence) ---------- */
+const dlg = $('dlg');
+function setUser(u){
+  token = u ? u.token : null; role = u ? u.role : null; login = u ? u.login : null;
+  session.set(u);
+  $('who').textContent = u ? login + ' (' + role + ')' : 'Visiteur (accès client)';
+  $('loginBtn').textContent = u ? 'Se déconnecter' : 'Accès restreint';
+}
+function openLogin(){ $('lerr').textContent = ''; $('loginForm').reset(); $('pw').type = 'password'; $('eye').classList.remove('on'); dlg.showModal(); $('u').focus(); }
+$('loginBtn').onclick = async () => { if (token){ try{ await call('POST', '/api/logout'); }catch(e){} setUser(null); panel(); } else openLogin(); };
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (e.submitter && e.submitter.value === 'cancel'){ dlg.close(); return; }
+  try{ setUser(await call('POST', '/api/login', {login: $('u').value.trim(), password: $('pw').value})); dlg.close(); panel(); }
+  catch(err){ $('lerr').textContent = err.message; }
+});
+$('eye').onclick = () => { const on = $('pw').type === 'password'; $('pw').type = on ? 'text' : 'password'; $('eye').classList.toggle('on', on); $('eye').setAttribute('aria-label', on ? 'Masquer le mot de passe' : 'Afficher le mot de passe'); };
+const saved = session.get(); if (saved) setUser(saved);
+init().catch(e => { $('side').innerHTML = '<p class="msg err">Serveur injoignable : ' + esc(e.message) + '</p>'; });
+</script>
+</body>
+</html>

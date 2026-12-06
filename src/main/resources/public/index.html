@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081A30">
+<script>try{var t=localStorage.getItem("bv_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>Baobab Voyages – Où voulez-vous voyager ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/site.css">
+<style>
+/* ---------- Accueil : globe + recherche ---------- */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding-block:7.5rem 3rem}
+.hero-in{width:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"copy globe" "search search" "foot foot";gap:1.6rem 2rem;align-items:center}
+.hcopy{grid-area:copy}
+h1{font-size:clamp(1.9rem,3.9vw,3.3rem);text-wrap:balance}
+.sub-h1{margin-top:1.3rem;font-size:1.15rem;max-width:30rem;color:var(--mute)}
+.globe{grid-area:globe;justify-self:center;width:min(100%,37rem);aspect-ratio:1;position:relative}
+.globe::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 68%);filter:blur(24px)}
+.globe canvas{position:relative;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.ghint{position:absolute;left:0;right:0;bottom:-.4rem;text-align:center;font-size:.85rem;color:var(--mute);pointer-events:none;transition:opacity .5s}
+.sbox{grid-area:search;width:100%;max-width:62rem;justify-self:center;display:grid;gap:1.1rem}
+.sbox .stitle{display:flex;align-items:center;justify-content:center;gap:.7rem;text-align:center;font:600 .85rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.sbox .stitle::before,.sbox .stitle::after{content:"";height:1px;width:min(6rem,12vw);background:var(--line-2)}
+.search{display:grid;grid-template-columns:1.6fr 1.1fr 1fr auto;align-items:stretch;background:var(--pop-2);border:1px solid var(--line-2);border-radius:1.7rem;padding:.5rem;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2rem 4rem var(--shadow)}
+.fld{display:flex;align-items:center;gap:.85rem}
+.fld>div{flex:1;min-width:0}
+.fi{flex:none;width:1.45rem;height:1.45rem;fill:none;stroke:var(--free-t);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.perks{list-style:none;padding:0;display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem 1.8rem;color:var(--mute);font-size:.92rem}
+.perks li{display:flex;align-items:center;gap:.5rem}
+.perks svg{width:1.05rem;height:1.05rem;fill:none;stroke:var(--free-t);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fld{padding:.7rem 1.2rem;border-right:1px solid var(--line);min-width:0;border-radius:1.1rem;transition:background .2s}
+.fld:nth-child(3){border-right:0}
+.fld label{margin:0;font-size:.8rem}
+.fld select,.fld input{border:0;border-radius:0;padding:.2rem 0;font-weight:700;background:transparent;box-shadow:none}
+.fld select:focus,.fld input:focus{border:0;box-shadow:none}
+.fld:focus-within{background:var(--glass-2)}
+.go{margin:.2rem;padding-inline:2.2rem;font-size:1rem}
+.hfoot{grid-area:foot;display:flex;gap:1rem 2rem;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center}
+.quick{display:flex;gap:.6rem;flex-wrap:wrap}
+.live{display:flex;align-items:center;gap:.65rem;color:var(--mute);font-size:.95rem}
+.live i{width:.55rem;height:.55rem;border-radius:50%;background:var(--free-t);flex:none;animation:ping 2.2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(47,224,192,.55)}70%,100%{box-shadow:0 0 0 .6rem rgba(47,224,192,0)}}
+
+/* ---------- Vols : tableau des départs ---------- */
+.board{margin-top:2rem;border-top:1px solid var(--line-2)}
+.fl{display:grid;grid-template-columns:5.5rem minmax(0,1.7fr) 1fr minmax(0,1.3fr) auto;gap:1rem 1.6rem;align-items:center;padding:1.35rem .9rem;border-bottom:1px solid var(--line);transition:background .2s}
+.fl:hover{background:var(--glass)}
+.fl .code{font-family:var(--disp);font-weight:700;font-size:.95rem}
+.rt{display:flex;align-items:center;gap:.9rem;font-weight:700;font-size:1.2rem;min-width:0}
+.rt .path{flex:1;min-width:2.5rem;max-width:8rem;border-top:1px dashed var(--line-2);position:relative;height:0}
+.rt .path svg{position:absolute;left:50%;top:0;width:1.05rem;fill:var(--free);transform:translate(-50%,-50%) rotate(90deg)}
+.stat{display:block;font-size:.88rem;font-weight:600;margin-top:.2rem;color:var(--free-t)}
+.stat.warn{color:var(--mine-t)}.stat.full{color:var(--taken-t)}
+.when b{display:block;font-size:1.15rem}
+.when span{color:var(--mute);font-size:.9rem}
+.seatsline b{font-size:1.15rem}
+.bar{height:.4rem;border-radius:9px;background:var(--glass-2);overflow:hidden;margin-top:.55rem}
+.bar i{display:block;height:100%;background:var(--free);border-radius:9px}
+.bar.warn i{background:var(--mine)}.bar.full i{background:var(--taken)}
+/* Les lignes du tableau s'allument de gauche à droite quand il apparaît */
+@media (prefers-reduced-motion:no-preference){
+  .board.arm .fl{clip-path:inset(0 100% 0 0)}
+  .board.arm.lit .fl{animation:wipe .65s var(--ease) both;animation-delay:calc(var(--i,0)*90ms)}
+}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+/* ---------- Comment ça marche : l'avion avance avec le défilement ---------- */
+.legs{position:relative;margin-top:3.2rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;--p:0}
+.trk{position:absolute;left:1.1rem;right:0;top:1.05rem;height:2px;background:var(--line-2)}
+.trk i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*100%);background:var(--free-t);box-shadow:0 0 .9rem var(--glow)}
+.trk svg{position:absolute;top:50%;left:calc(var(--p)*100%);width:1.8rem;fill:var(--text);transform:translate(-50%,-50%) rotate(90deg);filter:drop-shadow(0 0 .6rem rgba(47,224,192,.9))}
+.stp{position:relative;padding-top:3.7rem;opacity:.5;transition:opacity .45s}
+.stp.on{opacity:1}
+.stp .n{position:absolute;top:0;left:0;width:2.2rem;height:2.2rem;border-radius:50%;border:1px solid var(--line-2);background:var(--abyss);display:grid;place-items:center;font:700 .85rem var(--disp);color:var(--mute);transition:background .35s,color .35s,border-color .35s,box-shadow .35s}
+.stp.on .n{background:var(--free);border-color:var(--free);color:var(--ink);box-shadow:0 0 1.3rem rgba(47,224,192,.55)}
+.stp b{display:block;font-family:var(--disp);font-weight:600;font-size:1.05rem;margin-bottom:.6rem;letter-spacing:-.02em}
+.stp p{color:var(--mute);max-width:21rem}
+.how-cta{margin-top:3rem}
+
+/* ---------- Réservations : cartes d'embarquement ---------- */
+.res{margin-top:2rem;display:grid;gap:1rem}
+.rs{--stub:15.5rem;display:grid;grid-template-columns:minmax(0,1fr) var(--stub);background:var(--glass);border:1px solid var(--line);border-radius:1.25rem;
+  -webkit-mask-image:radial-gradient(circle at calc(100% - var(--stub)) 0,transparent .65rem,#000 .67rem),radial-gradient(circle at calc(100% - var(--stub)) 100%,transparent .65rem,#000 .67rem);
+  -webkit-mask-composite:source-in;
+  mask-image:radial-gradient(circle at calc(100% - var(--stub)) 0,transparent .65rem,#000 .67rem),radial-gradient(circle at calc(100% - var(--stub)) 100%,transparent .65rem,#000 .67rem);
+  mask-composite:intersect}
+.tk-main{display:flex;gap:1.1rem;align-items:center;padding:1.2rem 1.4rem;min-width:0}
+.tk-stub{border-left:2px dashed var(--line-2);padding:1.2rem 1.2rem;display:flex;flex-direction:column;gap:.55rem;justify-content:center}
+.seatbadge{display:inline-grid;place-items:center;min-width:3.5rem;height:3.5rem;border-radius:1rem;background:var(--mine);color:var(--ink);font:700 1rem var(--disp);flex:none}
+.rs small{color:var(--mute);font-size:.92rem}
+
+/* ---------- Rail d'altitude (grands écrans) et jauge (mobile) ---------- */
+.rail{position:fixed;right:1.1rem;top:50%;transform:translateY(-50%);height:min(50vh,26rem);width:2rem;z-index:40;display:none}
+.rl{position:absolute;right:.45rem;top:0;bottom:0;width:2px;background:var(--line-2);border-radius:2px}
+.rl i{position:absolute;left:0;right:0;top:0;height:calc(var(--sp,0)*100%);background:var(--free);box-shadow:0 0 .8rem rgba(47,224,192,.7);border-radius:2px}
+.rail a{position:absolute;right:0;width:.95rem;height:.95rem;margin-top:-.475rem;border-radius:50%;background:var(--abyss);border:2px solid var(--line-2);transition:background .3s,border-color .3s,box-shadow .3s}
+.rail a span{position:absolute;right:1.6rem;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:.82rem;font-weight:600;background:var(--pop);border:1px solid var(--line);padding:.25rem .7rem;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+.rail a:hover span,.rail a:focus-visible span,.rail a.on span{opacity:1}
+.rail a.past{border-color:var(--free)}
+.rail a.on{background:var(--free);border-color:var(--free);box-shadow:0 0 1rem rgba(47,224,192,.7)}
+.alt{position:absolute;right:0;top:calc(100% + 1rem);text-align:right;font-size:.8rem;color:var(--mute);line-height:1.3;white-space:nowrap}
+.alt b{display:block;color:var(--text);font-size:.95rem;font-variant-numeric:tabular-nums}
+.meter{position:fixed;top:0;left:0;height:3px;width:calc(var(--sp,0)*100%);background:var(--orange);z-index:60}
+@media (min-width:1100px){.rail{display:block}.meter{display:none}}
+
+@media (max-width:900px){
+  .hero{padding-top:6.5rem}
+  .hero-in{grid-template-columns:1fr;grid-template-areas:"copy" "globe" "search" "foot"}
+  .globe{width:min(100%,22rem)}
+  .search{grid-template-columns:1fr 1fr}
+  .fld{border-bottom:1px solid var(--line);padding:.7rem 1rem}
+  .fld input,.fld select{font-size:.95rem}
+  .fld:nth-child(1){grid-column:1/-1;border-right:0}
+  .fld:nth-child(2){border-right:1px solid var(--line)}
+  .fld:nth-child(3){border-bottom:1px solid var(--line)}
+  .go{grid-column:1/-1;padding:.95rem}
+  .fl{grid-template-columns:1fr auto}.fl>:nth-child(2),.fl>:nth-child(3),.fl>:nth-child(4){grid-column:1/-1}
+  .legs{grid-template-columns:1fr;gap:2.2rem}
+  .trk{left:calc(1.1rem - 1px);right:auto;top:1.1rem;bottom:1rem;width:2px;height:auto}
+  .trk i{right:0;bottom:auto;width:auto;height:calc(var(--p)*100%)}
+  .trk svg{left:50%;top:calc(var(--p)*100%);transform:translate(-50%,-50%) rotate(180deg)}
+  .stp{padding-top:0;padding-left:3.6rem;min-height:2.4rem}
+  .rs{grid-template-columns:1fr;-webkit-mask-image:none;mask-image:none}
+  .tk-stub{border-left:0;border-top:2px dashed var(--line-2);flex-direction:row;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="meter" aria-hidden="true"></div>
+<nav class="rail" aria-label="Rubriques de la page">
+  <div class="rl"><i></i></div>
+  <a href="#top" id="r0"><span>Accueil</span></a>
+  <a href="#vols" id="r1"><span>Vols</span></a>
+  <a href="#voyage" id="r2"><span>Comment ça marche</span></a>
+  <a href="#reservations" id="r3"><span>Mes réservations</span></a>
+  <div class="alt">altitude<b id="altv">0 m</b></div>
+</nav>
+
+<main>
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="hcopy">
+      <h1>Où voulez-vous voyager ?</h1>
+      <p class="sub-h1">Vols au départ d'Abidjan. Choisissez votre destination, puis votre siège sur le plan de l'avion.</p>
+    </div>
+    <div class="globe"><canvas id="globe" role="img" aria-label="Globe animé : un avion suit les routes au départ d'Abidjan. Glissez pour le faire tourner."></canvas><span class="ghint" id="ghint">Glissez pour faire tourner le globe · continents et villes</span></div>
+
+    <div class="sbox">
+      <div class="stitle">Trouvez votre vol</div>
+      <form class="search" id="sf" aria-label="Rechercher un vol">
+        <div class="fld"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><label for="dest">Destination</label><select id="dest"><option value="">Toutes les destinations</option></select></div></div>
+        <div class="fld"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><div><label for="from">Départ</label><input id="from" value="Abidjan (ABJ)" readonly></div></div>
+        <div class="fld"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><div><label for="date">Date</label><input id="date" type="date"></div></div>
+        <button class="btn go" type="submit">Rechercher</button>
+      </form>
+      <ul class="perks">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Places comptées en direct dans toutes nos agences</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Choix du siège sur le plan de l'avion</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Modification et annulation depuis « Mes réservations »</li>
+      </ul>
+    </div>
+
+    <div class="hfoot">
+      <div class="live" id="live" role="status"><i></i><span>Connexion aux agences…</span></div>
+      <div class="quick">
+        <a class="btn g sm" href="#vols">Statut des vols</a>
+        <a class="btn g sm" href="#reservations">Mes réservations</a>
+        <a class="btn g sm" href="/plan.html">Plan de l'avion</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="vols" class="wrap sec">
+  <h2>Nos vols au départ d'Abidjan</h2>
+  <p class="lead">Les places libres sont comptées en direct auprès de toutes nos agences. Choisissez un vol, puis votre siège sur le plan de l'avion.</p>
+  <div class="row" style="margin-top:1rem"><div class="note" id="note" role="status" style="margin:0"></div><button class="btn g sm" id="reset" type="button" hidden>Voir tous les vols</button></div>
+  <div class="board" id="board"></div>
+</section>
+
+<section class="wrap sec" id="voyage" aria-label="Comment ça marche">
+  <h2>Trois étapes, et vous décollez.</h2>
+  <div class="legs" id="legs">
+    <div class="trk" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+    <div class="stp on"><span class="n">1</span><b>Choisissez votre vol</b><p>Filtrez par destination et par date, avec le nombre de places libres.</p></div>
+    <div class="stp"><span class="n">2</span><b>Choisissez votre place</b><p>Le plan de l'avion montre en direct les sièges libres et occupés.</p></div>
+    <div class="stp"><span class="n">3</span><b>Embarquez</b><p>Gardez votre réservation et annulez-la ici si vos plans changent.</p></div>
+  </div>
+  <div class="how-cta"><a class="btn" href="#vols">Choisir mon vol</a></div>
+</section>
+
+<section id="reservations" class="wrap sec">
+  <h2>Mes réservations</h2>
+  <p class="lead">Les réservations faites depuis cet appareil. Vous pouvez modifier leurs informations ou leur siège, les consulter sur le plan et les annuler.</p>
+  <div class="note" id="rnote" role="status"></div>
+  <div class="res" id="res"></div>
+</section>
+</main>
+
+<script src="/js/site.js"></script>
+<script>
+const {$, esc, call, mine} = BV;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const root = document.documentElement;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PLANE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+const cities = f => f.route.split(' - ');
+const dest = f => cities(f)[1] || f.route;
+const fmt = d => { const [a,t] = d.split(' '); const [y,m,j] = a.split('-'); return j + '/' + m + '/' + y + ' à ' + t; };
+const dayLong = d => new Date(d.split(' ')[0] + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+let flights = [];
+
+$('date').min = new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+
+/* ---------- Globe : continents, villes et routes au départ d'Abidjan ---------- */
+const Globe = (function(){
+  const cv = $('globe'), ctx = cv.getContext('2d'), D = Math.PI / 180, TAU = Math.PI * 2;
+
+  /* Villes : [nom affiché, latitude, longitude, importance 1 = grande métropole / hub]. */
+  const LIST = [
+    ['Paris',48.86,2.35,1],['Marseille',43.3,5.37,0],['Lyon',45.76,4.84,0],['Bruxelles',50.85,4.35,0],['Londres',51.5,-.12,1],['Madrid',40.42,-3.7,1],['Lisbonne',38.72,-9.14,0],['Rome',41.9,12.5,1],['Genève',46.2,6.14,0],['Istanbul',41,28.97,1],
+    ['Berlin',52.52,13.4,0],['Francfort',50.11,8.68,0],['Amsterdam',52.37,4.9,0],['Vienne',48.21,16.37,0],['Athènes',37.98,23.73,0],['Stockholm',59.33,18.07,0],['Varsovie',52.23,21.01,0],['Moscou',55.75,37.62,1],
+    ['Casablanca',33.57,-7.59,1],['Marrakech',31.63,-8,0],['Alger',36.75,3.06,0],['Tunis',36.8,10.18,0],['Tripoli',32.89,13.19,0],['Le Caire',30.04,31.24,1],['Khartoum',15.5,32.56,0],
+    ['Nouakchott',18.08,-15.97,0],['Dakar',14.72,-17.47,1],['Banjul',13.45,-16.58,0],['Bissau',11.86,-15.6,0],['Praia',14.93,-23.51,0],['Bamako',12.64,-8,0],['Ouagadougou',12.37,-1.52,0],['Niamey',13.51,2.11,0],["N'Djamena",12.13,15.05,0],
+    ['Conakry',9.64,-13.58,0],['Freetown',8.48,-13.23,0],['Monrovia',6.3,-10.8,0],['Accra',5.6,-.19,1],['Kumasi',6.69,-1.62,0],['Lomé',6.13,1.22,0],['Cotonou',6.37,2.39,0],['Lagos',6.52,3.38,1],['Abuja',9.06,7.49,0],['Port Harcourt',4.82,7.05,0],
+    ['Douala',4.05,9.77,0],['Yaoundé',3.85,11.5,0],['Bangui',4.36,18.56,0],['Malabo',3.75,8.78,0],['Libreville',.39,9.45,0],['Brazzaville',-4.27,15.28,0],['Kinshasa',-4.44,15.27,1],['Luanda',-8.84,13.23,0],
+    ['Nairobi',-1.29,36.82,1],['Addis-Abeba',9.03,38.74,1],['Kigali',-1.95,30.06,0],['Kampala',.35,32.58,0],['Dar es Salaam',-6.79,39.21,0],['Lusaka',-15.39,28.32,0],['Harare',-17.83,31.05,0],['Maputo',-25.97,32.57,0],
+    ['Johannesburg',-26.2,28.04,1],['Le Cap',-33.92,18.42,0],['Antananarivo',-18.88,47.51,0],['Port-Louis',-20.16,57.5,0],
+    ['Yamoussoukro',6.82,-5.28,0],['Bouaké',7.69,-5.03,0],['San-Pédro',4.75,-6.64,0],['Bobo-Dioulasso',11.18,-4.3,0],
+    ['Dubaï',25.2,55.27,1],['Doha',25.29,51.53,0],['Riyad',24.71,46.68,0],['Tel Aviv',32.08,34.78,0],['Beyrouth',33.89,35.5,0],['Téhéran',35.69,51.39,0],
+    ['Delhi',28.61,77.21,1],['Mumbai',19.08,72.88,1],['Bangkok',13.76,100.5,0],['Singapour',1.35,103.82,1],['Jakarta',-6.2,106.85,0],['Hong Kong',22.32,114.17,0],['Shanghai',31.23,121.47,1],['Pékin',39.9,116.4,1],['Séoul',37.57,126.98,0],['Tokyo',35.68,139.69,1],
+    ['Sydney',-33.87,151.21,1],['Melbourne',-37.81,144.96,0],['Perth',-31.95,115.86,0],['Auckland',-36.85,174.76,0],
+    ['New York',40.71,-74,1],['Washington',38.9,-77.04,0],['Montréal',45.5,-73.57,0],['Toronto',43.65,-79.38,0],['Chicago',41.88,-87.63,0],['Miami',25.76,-80.19,0],['Los Angeles',34.05,-118.24,1],['San Francisco',37.77,-122.42,0],['Mexico',19.43,-99.13,1],
+    ['Bogotá',4.71,-74.07,0],['Lima',-12.05,-77.04,0],['Santiago',-33.45,-70.67,0],['Buenos Aires',-34.6,-58.38,1],['São Paulo',-23.55,-46.63,1],['Rio de Janeiro',-22.91,-43.17,0]
+  ];
+  const ALIAS = {'addis ababa':'addis abeba','cape town':'le cap','beijing':'pekin','moscow':'moscou','geneva':'geneve','brussels':'bruxelles','london':'londres','lisbon':'lisbonne','rome':'rome','cairo':'le caire','tunis':'tunis','mexico city':'mexico','rio':'rio de janeiro','sao paulo':'sao paulo','dubai':'dubai','ndjamena':'n djamena','n djamena':'n djamena','port louis':'port louis'};
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\(.*?\)/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+  const CITIES = {}; LIST.forEach(c => { CITIES[norm(c[0])] = c; });
+  const ORIGIN = {name:'Abidjan', lat:5.32, lon:-4.02};
+
+  /* Continents : contours simplifiés [longitude, latitude]. Les points « terre » du globe en sont tirés. */
+  const LAND = {
+    afrique:[[-5.5,35.9],[-9.5,32],[-13,27.5],[-17,21],[-17,14.5],[-13,8.5],[-8,4.5],[-4,5],[4,6],[9,4],[9.5,-1],[13,-8],[12,-17],[17,-30],[20,-35],[27,-34],[32,-29],[35,-24],[41,-15],[39,-9],[40,-3],[48,5],[51,12],[43,12],[37,22],[34,28],[32.5,31.2],[25,32],[20,31],[11,33],[10,37],[3,36.8],[-2,35.2]],
+    eurasie:[[-5.5,36],[-9,37],[-9,43],[-1.5,43.5],[-1.2,46],[-4.5,48.3],[-1.5,48.7],[1.5,50.5],[4,51.5],[8,53.5],[8.5,57],[10.5,57.7],[10.5,55],[12,54],[14,54],[19,54.5],[21,57],[24,57],[24,59.5],[30,60],[22,60.5],[21.5,63],[25,65.5],[22,65.8],[17.5,62],[18.5,59.5],[16,56.5],[13,55.5],[11,58.5],[8,58],[5.5,59],[5,62],[10,64],[14,68],[20,70],[28,71],[33,69.5],[40,67.5],[44,68.5],[60,69],[68,69],[73,73],[80,73],[100,77],[113,74],[130,71],[150,71],[170,70],[180,68.5],[180,65],[178,62],[165,60],[163,57],[156,51],[155,57],[143,59],[135,54],[141,52],[140,48],[135,43],[130,42],[129,36],[126.5,34.5],[126,37],[125,39.5],[121,40],[118,38],[122,37],[120,34],[122,30.5],[119,25.5],[113,22],[108,21.5],[106,19],[109,12],[105,9],[103,10.5],[100,13.5],[100,8],[103,1.5],[100,4],[98,8],[98,16],[94,16],[92,21],[88,22],[86,20],[80,15],[80,10],[77,8],[73,16],[72.5,21],[68,23.5],[66,25],[58,25.5],[57,27],[53,27],[50,30],[48,30],[50,26],[52,24],[56,26],[56.5,24],[59,22.5],[55,17],[52,16],[44,12.7],[43,16],[39,21],[35,28],[34.5,29.5],[34.5,31.5],[35.5,34.5],[36,36.5],[32,36.5],[28,36.5],[26.5,38.5],[26.5,40],[24,40.5],[23,40],[24,38],[23,36.5],[21,37],[20,39.5],[19.5,41.5],[18,42.5],[14,45],[13,45.5],[12.3,44.5],[14,42],[16,41.5],[18.5,40.2],[16.5,39],[16,38],[15.7,40],[12,42],[10.5,43.5],[8.5,44.4],[6.5,43.2],[3.5,43.3],[3,42],[.5,40.5],[-.5,38.5],[-2,36.8]],
+    nord:[[-168,66],[-162,70],[-141,70],[-125,70],[-110,69],[-95,69],[-90,64],[-94,59],[-85,55],[-80,52],[-78,58],[-77,62],[-70,60],[-62,58],[-56,52],[-60,47],[-66,44],[-70,42],[-76,38],[-76,35],[-81,31],[-80,26],[-82,26],[-83,29.5],[-89,30],[-94,29.5],[-97,26],[-97,22],[-95,18.5],[-91,19],[-87,21],[-88,16],[-83,15],[-83,10],[-79,9],[-77,8],[-80,7.5],[-83,8.5],[-86,12],[-88,13],[-92,14.5],[-96,16],[-105,20],[-106,23.5],[-109,26],[-112,31],[-115,32],[-117,32.5],[-120,34.5],[-124,40],[-124,47],[-128,51],[-133,55],[-140,59.5],[-150,60],[-153,57],[-163,55],[-165,60]],
+    sud:[[-77,8],[-72,12],[-64,10.5],[-60,8],[-52,5],[-50,0],[-44,-2.5],[-35,-5],[-35,-9],[-39,-14],[-41,-22],[-48,-26],[-53,-34],[-58,-35],[-57,-38],[-62,-39],[-65,-42],[-67,-46],[-69,-51],[-68,-54],[-72,-52],[-75,-47],[-73,-37],[-71,-30],[-70,-18],[-76,-14],[-81,-6],[-80,-1],[-78,2]],
+    australie:[[114,-22],[122,-18],[130,-12],[136,-12],[137,-16],[142,-11],[146,-19],[153,-26],[150,-37],[141,-38],[135,-35],[129,-32],[116,-35],[115,-30]],
+    groenland:[[-72,78],[-55,82],[-20,83],[-18,76],[-22,70],[-40,65],[-44,60],[-52,64],[-55,70]],
+    britannique:[[-5,50],[1.5,51],[1.7,53],[-2,57.5],[-3,58.6],[-6,58],[-5,55],[-3,54],[-5,52]],
+    irlande:[[-10,52],[-6,52],[-6,55],[-8,55]],
+    islande:[[-24,65],[-14,64.5],[-14,66],[-22,66.5]],
+    japon:[[130,31],[132,34],[136,34],[140,36],[142,40],[141.5,45],[145,43.5],[140,41],[138,37],[132,35.5],[130,33.5]],
+    madagascar:[[44,-25],[47,-25],[50,-15],[49,-12],[44,-17]],
+    sumatra:[[95,5.5],[98,4],[104,-2],[106,-6],[102,-4],[96,2]],
+    borneo:[[109,2],[117,7],[119,1],[116,-4],[110,-3]],
+    java:[[105,-6],[114,-7],[114,-8.5],[106,-7]],
+    nz1:[[172,-34.5],[178,-38],[175,-41.5],[173,-40]],
+    nz2:[[172,-41],[174,-41.5],[171,-45],[167,-46]]
+  };
+  /* Étiquettes de continents : [texte, latitude, longitude] */
+  const CONT = [['AFRIQUE',3,21],['EUROPE',52,16],['ASIE',46,90],['AMÉRIQUE DU NORD',46,-102],['AMÉRIQUE DU SUD',-13,-60],['OCÉANIE',-25,134]];
+
+  const PER = 3800, N = 56;
+  const vec = (lat, lon) => { const a = lat*D, b = lon*D; return [Math.cos(a)*Math.sin(b), Math.sin(a), Math.cos(a)*Math.cos(b)]; };
+  const inside = (x, y, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++){ const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0])*(y - a[1])/(b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const onLand = (lat, lon) => { for (const k in LAND) if (inside(lon, lat, LAND[k])) return true; return false; };
+  /* Points « terre » seulement : les continents se reconnaissent d'un coup d'œil */
+  const dots = [];
+  for (let lat = -58; lat <= 84; lat += 3){ const n = Math.max(1, Math.round(120*Math.cos(lat*D))); for (let i = 0; i < n; i++){ const lon = -180 + i*360/n + (((lat + 90)/3) % 2 ? 1.5 : 0); if (onLand(lat, lon)) dots.push(vec(lat, lon)); } }
+  /* Contours des continents tracés en filet (légère ligne de côte) */
+  const coast = Object.keys(LAND).map(k => LAND[k].concat([LAND[k][0]]).map(p => vec(p[1], p[0])));
+
+  /* Deux palettes : sombre / clair */
+  const PAL = {
+    dark:{g0:'rgba(47,224,192,.12)',g1:'rgba(30,70,120,.2)',g2:'rgba(8,26,48,0)',limb:'rgba(150,190,255,.38)',limb2:'rgba(150,190,255,.12)',grid:'rgba(150,190,255,.1)',land:'160,205,255',coast:'rgba(150,200,255,.34)',city:'234,242,255',
+      route:'rgba(47,224,192,.3)',hot:'rgba(47,224,192,.95)',glow:'rgba(47,224,192,.95)',end:'#2FE0C0',plane:'#fff',halo:'rgba(8,26,48,.9)',txt:'#fff',txt2:'rgba(234,242,255,.92)',cityTxt:'rgba(190,215,250,.82)',cont:'rgba(190,215,250,'},
+    light:{g0:'rgba(22,183,154,.12)',g1:'rgba(60,120,200,.14)',g2:'rgba(242,246,252,0)',limb:'rgba(12,44,96,.38)',limb2:'rgba(12,44,96,.12)',grid:'rgba(12,44,96,.1)',land:'28,86,160',coast:'rgba(12,60,130,.4)',city:'11,34,64',
+      route:'rgba(11,127,106,.38)',hot:'rgba(11,127,106,.98)',glow:'rgba(22,183,154,.85)',end:'#0B7F6A',plane:'#0B2240',halo:'rgba(242,246,252,.95)',txt:'#0B2240',txt2:'#0B2240',cityTxt:'rgba(11,34,64,.8)',cont:'rgba(30,70,130,'}
+  };
+  let P = PAL[BV.theme.get()];
+  addEventListener('bvtheme', e => { P = PAL[e.detail] || PAL.dark; if (!running) paint(); });
+
+  let routes = [], dpr = 1, S = 0, cx = 0, cy = 0, R = 0, running = false, T0 = performance.now(), drag = false, lx = 0, ly = 0, vl = 0, vt = 0, idleAt = 0;
+  let lam0 = -4*D, tau = 30*D, cl, sl, ct, st;
+  function setView(){ cl = Math.cos(lam0); sl = Math.sin(lam0); ct = Math.cos(tau); st = Math.sin(tau); }
+  function proj(v, k){
+    const x = v[0]*k, y = v[1]*k, z = v[2]*k, x1 = x*cl - z*sl, z1 = x*sl + z*cl;
+    return [cx + R*x1, cy - R*(y*ct - z1*st), y*st + z1*ct];
+  }
+  function setRoutes(names, fallback){
+    const o = vec(ORIGIN.lat, ORIGIN.lon), seen = new Set(); routes = [];
+    names.forEach(n => {
+      let k = norm(n); k = ALIAS[k] || k; const c = CITIES[k]; if (!c || seen.has(k)) return; seen.add(k);
+      const b = vec(c[1], c[2]), om = Math.acos(clamp(o[0]*b[0] + o[1]*b[1] + o[2]*b[2], -1, 1)), s = Math.sin(om) || 1, pts = [];
+      for (let i = 0; i <= N; i++){ const t = i/N, k1 = Math.sin((1-t)*om)/s, k2 = Math.sin(t*om)/s; pts.push([k1*o[0] + k2*b[0], k1*o[1] + k2*b[1], k1*o[2] + k2*b[2]]); }
+      routes.push({name:c[0], key:k, pts, om, end:b});
+    });
+    if (!routes.length && !fallback) setRoutes(['Paris','Dakar','Casablanca'], true);
+    if (!running) paint();
+  }
+  function trace(pr, a, b, color, w){
+    ctx.beginPath(); let pen = false;
+    for (let i = a; i <= b; i++){
+      const p = pr[i]; if (p[2] < .02){ pen = false; continue; }
+      if (pen) ctx.lineTo(p[0], p[1]); else { ctx.moveTo(p[0], p[1]); pen = true; }
+    }
+    ctx.strokeStyle = color; ctx.lineWidth = w*dpr; ctx.stroke();
+  }
+  /* Étiquettes : on retient les cadres déjà occupés pour ne jamais superposer deux noms */
+  let boxes = [];
+  const widths = new Map();
+  function textW(txt, font){ const k = font + txt; let w = widths.get(k); if (w == null){ ctx.font = font; w = ctx.measureText(txt).width; widths.set(k, w); } return w; }
+  function free(x0, y0, x1, y1){ for (const b of boxes) if (x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]) return false; return true; }
+  function label(txt, x, y, right, strong, soft){
+    const fs = (soft ? 10.5 : 12)*dpr, font = (strong ? '700 ' : '600 ') + fs + 'px "Hanken Grotesk",system-ui,sans-serif';
+    const w = textW(txt, font), tx = x + (right ? -9 : 9)*dpr, ty = y - (soft ? 7 : 9)*dpr;
+    const x0 = right ? tx - w : tx, x1 = x0 + w, y0 = ty - fs*.6, y1 = ty + fs*.6;
+    if (!free(x0 - 3*dpr, y0, x1 + 3*dpr, y1)) return false;
+    boxes.push([x0 - 3*dpr, y0, x1 + 3*dpr, y1]);
+    ctx.font = font; ctx.textAlign = right ? 'right' : 'left'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3.5*dpr; ctx.strokeStyle = P.halo; ctx.strokeText(txt, tx, ty);
+    ctx.fillStyle = soft ? P.cityTxt : strong ? P.txt : P.txt2; ctx.fillText(txt, tx, ty);
+    return true;
+  }
+  function plane(x, y, ang){
+    const s = 8.5*dpr; ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.shadowColor = P.glow; ctx.shadowBlur = 14*dpr; ctx.fillStyle = P.plane; ctx.beginPath();
+    const Q = [[1,0],[.2,.18],[-.15,.85],[-.4,.85],[-.35,.2],[-.8,.12],[-.95,.38],[-1.05,.38]];
+    Q.forEach((p,i) => i ? ctx.lineTo(p[0]*s, p[1]*s) : ctx.moveTo(p[0]*s, p[1]*s));
+    for (let i = Q.length - 1; i >= 0; i--) ctx.lineTo(Q[i][0]*s, -Q[i][1]*s);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  function draw(t){
+    ctx.clearRect(0, 0, S, S); cx = cy = S/2; R = S*.43; boxes = [];
+    const g = ctx.createRadialGradient(cx - R*.3, cy - R*.4, R*.1, cx, cy, R*1.02);
+    g.addColorStop(0, P.g0); g.addColorStop(.7, P.g1); g.addColorStop(1, P.g2);
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 1.2*dpr; ctx.strokeStyle = P.limb; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R*1.07, 0, TAU); ctx.strokeStyle = P.limb2; ctx.stroke();
+    for (let la = -60; la <= 60; la += 30){ const pr = []; for (let i = 0; i <= 72; i++) pr.push(proj(vec(la, i*5 - 180), 1)); trace(pr, 0, 72, P.grid, 1); }
+    for (let lo = -180; lo < 180; lo += 30){ const pr = []; for (let i = 0; i <= 36; i++) pr.push(proj(vec(i*5 - 90, lo), 1)); trace(pr, 0, 36, P.grid, 1); }
+    /* continents : côtes en filet + points de terre */
+    coast.forEach(c => { const pr = c.map(v => proj(v, 1)); trace(pr, 0, pr.length - 1, P.coast, 1); });
+    const ds = 1.9*dpr;
+    for (const v of dots){ const p = proj(v, 1); if (p[2] <= 0) continue; ctx.fillStyle = 'rgba(' + P.land + ',' + (.14 + .66*Math.pow(p[2], 1.2)).toFixed(2) + ')'; ctx.fillRect(p[0] - ds/2, p[1] - ds/2, ds, ds); }
+    /* noms des continents, espacés, doux : ils s'effacent sur les bords */
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    CONT.forEach(c => {
+      const p = proj(vec(c[1], c[2]), 1); if (p[2] < .28) return;
+      const fs = 10.5*dpr, font = '700 ' + fs + 'px "Hanken Grotesk",system-ui,sans-serif', w = textW(c[0], font)*1.35;
+      boxes.push([p[0] - w/2, p[1] - fs, p[0] + w/2, p[1] + fs]);
+      ctx.font = font; if ('letterSpacing' in ctx) ctx.letterSpacing = (2.2*dpr) + 'px';
+      ctx.fillStyle = P.cont + Math.min(.85, (p[2] - .2)*1.1).toFixed(2) + ')'; ctx.fillText(c[0], p[0], p[1]);
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    });
+    ctx.restore();
+    /* villes : un point pour chacune, un nom quand la place le permet */
+    const vis = [];
+    for (const c of LIST){ const p = proj(vec(c[1], c[2]), 1); if (p[2] <= .05) continue; ctx.beginPath(); ctx.arc(p[0], p[1], (c[3] ? 2.3 : 1.7)*dpr, 0, TAU); ctx.fillStyle = 'rgba(' + P.city + ',' + (.3 + .45*p[2]).toFixed(2) + ')'; ctx.fill(); if (p[2] > .42) vis.push([c, p]); }
+    const k = routes.length ? Math.floor(t/PER) % routes.length : 0, u = (t % PER)/PER, f = clamp((u - .08)/.84, 0, 1), e = f*f*(3 - 2*f);
+    routes.forEach((r, ri) => {
+      const H = .05 + .2*(r.om/Math.PI), pr = r.pts.map((v, i) => proj(v, 1 + H*Math.sin(Math.PI*i/N)));
+      trace(pr, 0, N, P.route, 1.2);
+      if (ri !== k) return;
+      const m = Math.min(N - 1, Math.floor(e*N)), fr = e*N - m;
+      ctx.save(); ctx.shadowColor = P.glow; ctx.shadowBlur = 10*dpr; trace(pr, 0, m, P.hot, 2); ctx.restore();
+      const a = pr[m], b = pr[m + 1];
+      if (a[2] > .02 && b[2] > .02) plane(a[0] + (b[0] - a[0])*fr, a[1] + (b[1] - a[1])*fr, Math.atan2(b[1] - a[1], b[0] - a[0]));
+    });
+    /* priorité d'affichage : Abidjan, puis les destinations, puis les grandes villes, puis les autres */
+    const o = proj(vec(ORIGIN.lat, ORIGIN.lon), 1);
+    if (o[2] > .05) label(ORIGIN.name, o[0], o[1], false, true);
+    routes.forEach(r => {
+      const p = proj(r.end, 1); if (p[2] < .08) return;
+      ctx.beginPath(); ctx.arc(p[0], p[1], 3.2*dpr, 0, TAU); ctx.fillStyle = P.end; ctx.fill();
+      label(r.name, p[0], p[1], p[0] > cx + R*.55, false);
+    });
+    const rk = new Set(routes.map(r => r.key));
+    vis.sort((a, b) => b[0][3] - a[0][3] || b[1][2] - a[1][2]).forEach(([c, p]) => {
+      if (rk.has(norm(c[0]))) return;
+      if (c[3] || p[2] > .62) label(c[0], p[0], p[1], p[0] > cx + R*.55, false, true);
+    });
+    if (o[2] > .05){
+      const ph = (t % 2200)/2200;
+      ctx.beginPath(); ctx.arc(o[0], o[1], (5 + ph*16)*dpr, 0, TAU); ctx.strokeStyle = 'rgba(255,122,26,' + (.7*(1 - ph)).toFixed(2) + ')'; ctx.lineWidth = 1.5*dpr; ctx.stroke();
+      ctx.beginPath(); ctx.arc(o[0], o[1], 4.6*dpr, 0, TAU); ctx.fillStyle = '#FF7A1A'; ctx.fill();
+    }
+  }
+  function paint(){ setView(); draw(PER*.45); }
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  function step(now){
+    const t = now - T0;
+    if (!drag){
+      lam0 += vl; tau += vt; vl *= .94; vt *= .94;
+      if (now > idleAt && Math.abs(vl) + Math.abs(vt) < .0006){
+        lam0 += wrap((-4*D + Math.sin(t/4500)*10*D) - lam0)*.025; tau += (30*D - tau)*.025;
+      }
+    }
+    tau = clamp(tau, -70*D, 80*D);
+    return t;
+  }
+  function frame(now){
+    if (!running) return;
+    const t = step(now); setView(); draw(t); requestAnimationFrame(frame);
+  }
+  /* Glisser pour faire tourner le globe (souris ou doigt) */
+  cv.style.cursor = 'grab'; cv.style.touchAction = 'pan-y';
+  cv.addEventListener('pointerdown', e => {
+    drag = true; lx = e.clientX; ly = e.clientY; vl = vt = 0; idleAt = Infinity; cv.style.cursor = 'grabbing';
+    try { cv.setPointerCapture(e.pointerId); } catch(_){}
+    const h = $('ghint'); if (h) h.style.opacity = 0;
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const rp = R/dpr || 1, dl = -(e.clientX - lx)/rp, dt = (e.clientY - ly)/rp; lx = e.clientX; ly = e.clientY;
+    lam0 += dl; tau = clamp(tau + dt, -70*D, 80*D); vl = dl*.8; vt = dt*.8;
+    if (!running){ setView(); draw(PER*.45); }
+  });
+  const release = () => { if (!drag) return; drag = false; idleAt = performance.now() + 4500; cv.style.cursor = 'grab'; };
+  cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
+  function size(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(cv.clientWidth*dpr); if (!w || w === S) return;
+    S = cv.width = cv.height = w; if (!running) paint();
+  }
+  function run(on){ if (still){ return; } if (on && !running){ running = true; requestAnimationFrame(frame); } else if (!on) running = false; }
+  new ResizeObserver(size).observe(cv); size();
+  setRoutes(['Paris','Dakar','Casablanca'], true);
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => run(es[0].isIntersecting)).observe(cv); else run(true);
+  document.addEventListener('visibilitychange', () => run(!document.hidden));
+  return {setRoutes};
+})();
+
+/* ---------- Vols ---------- */
+async function init(){
+  try{
+    flights = await call('GET', '/api/flights');
+    await Promise.all(flights.map(async f => {
+      const d = await call('GET', '/api/flights/' + f.id + '/seats');
+      f.total = d.rows * d.letters.length; f.free = f.total - d.taken.length;
+    }));
+  }catch(e){ $('note').textContent = 'Serveur injoignable : ' + e.message; $('live').lastChild.textContent = 'Serveur injoignable.'; return; }
+  const cur = $('dest').value;
+  $('dest').innerHTML = '<option value="">Toutes les destinations</option>';
+  [...new Set(flights.map(dest))].forEach(d => { const o = document.createElement('option'); o.value = d; o.textContent = d; $('dest').appendChild(o); });
+  $('dest').value = cur;
+  Globe.setRoutes([...new Set(flights.map(dest))]);
+  const open = flights.filter(f => f.free > 0), seats = open.reduce((s, f) => s + f.free, 0);
+  $('live').lastChild.textContent = 'En direct : ' + open.length + ' vol' + (open.length > 1 ? 's' : '') + ' ouvert' + (open.length > 1 ? 's' : '') + ', ' + seats + ' place' + (seats > 1 ? 's' : '') + ' libre' + (seats > 1 ? 's' : '') + '.';
+  applyFilter(false);
+  renderRes();
+  layoutRail();
+}
+const board = $('board');
+function arm(){
+  board.classList.add('arm'); board.classList.remove('lit');
+  const show = () => { void board.offsetWidth; board.classList.add('lit'); };
+  if (board.getBoundingClientRect().top < innerHeight*.9) show();
+  else { const io = new IntersectionObserver(es => { if (es[0].isIntersecting){ io.disconnect(); show(); } }, {rootMargin:'0px 0px -10% 0px'}); io.observe(board); }
+}
+function render(list, filtered){
+  $('reset').hidden = !filtered;
+  $('note').textContent = list.length ? list.length + ' vol' + (list.length > 1 ? 's' : '') + ' trouvé' + (list.length > 1 ? 's' : '') + '.'
+    : 'Aucun vol pour ces critères. Essayez une autre date ou « Toutes les destinations ».';
+  board.innerHTML = list.map((f, i) => {
+    const pct = Math.round(f.free / f.total * 100), cls = f.free === 0 ? 'full' : pct < 15 ? 'warn' : '';
+    const st = f.free === 0 ? 'Complet' : pct < 15 ? 'Presque complet' : 'Ouvert à la réservation';
+    const c = cities(f), t = f.departure.split(' ')[1];
+    return '<article class="fl" style="--i:' + i + '"><div class="code">' + esc(f.id) + '</div>' +
+      '<div><div class="rt"><span>' + esc(c[0]) + '</span><span class="path">' + PLANE + '</span><span>' + esc(c[1] || '') + '</span></div><span class="stat ' + cls + '">' + esc(st) + '</span></div>' +
+      '<div class="when"><b>' + esc(t) + '</b><span>' + esc(dayLong(f.departure)) + '</span></div>' +
+      '<div class="seatsline"><b>' + f.free + '</b> places libres sur ' + f.total + '<div class="bar ' + cls + '"><i style="width:' + (100 - pct) + '%"></i></div></div>' +
+      '<a class="btn' + (f.free === 0 ? ' off' : '') + '" href="/plan.html?flight=' + encodeURIComponent(f.id) + '">Choisir ma place</a></article>';
+  }).join('');
+  arm();
+}
+function applyFilter(scroll){
+  const d = $('dest').value, day = $('date').value;
+  const list = flights.filter(f => (!d || dest(f) === d) && (!day || f.departure.slice(0,10) === day));
+  render(list, !!(d || day));
+  if (scroll) $('vols').scrollIntoView({behavior:'smooth'});
+}
+$('sf').onsubmit = e => { e.preventDefault(); applyFilter(true); };
+$('reset').onclick = () => { $('dest').value = ''; $('date').value = ''; applyFilter(false); };
+
+/* ---------- Mes réservations ---------- */
+function renderRes(){
+  const m = mine.get(), keys = Object.keys(m);
+  $('rnote').textContent = keys.length ? '' : 'Aucune réservation sur cet appareil. Choisissez un vol pour commencer.';
+  $('res').innerHTML = keys.map(k => {
+    const [fid, seat] = k.split(':'), f = flights.find(x => x.id === fid);
+    return '<div class="rs"><div class="tk-main"><span class="seatbadge">' + esc(seat) + '</span><div><b>' + esc(m[k].name) + '</b><br><small>' +
+      esc(fid) + (f ? ', ' + esc(cities(f).join(' – ')) + ', ' + esc(fmt(f.departure)) : '') + '</small></div></div>' +
+      '<div class="tk-stub"><a class="btn g sm" href="/plan.html?flight=' + encodeURIComponent(fid) + '&seat=' + encodeURIComponent(seat) + '">Voir sur le plan</a>' +
+      '<a class="btn g sm" href="/plan.html?flight=' + encodeURIComponent(fid) + '&seat=' + encodeURIComponent(seat) + '&edit=1">Modifier</a>' +
+      '<button class="btn d sm" type="button" data-k="' + esc(k) + '">Annuler</button></div></div>';
+  }).join('');
+  $('res').querySelectorAll('[data-k]').forEach(b => b.onclick = async () => {
+    const k = b.dataset.k, [fid, seat] = k.split(':'), m2 = mine.get();
+    if (!confirm('Annuler la réservation de la place ' + seat + ' ?')) return;
+    try{
+      await call('DELETE', '/api/flights/' + fid + '/reservations/' + seat, null, {'X-Cancel-Code': m2[k].code});
+      delete m2[k]; mine.set(m2); await init(); $('rnote').textContent = 'Réservation annulée.';
+    }catch(e){ $('rnote').textContent = e.message; }
+  });
+  layoutRail();
+}
+
+/* ---------- Défilement : rail d'altitude et avion de la frise (rien ne bouge en parallaxe) ---------- */
+const secs = ['top','vols','voyage','reservations'].map($), rails = [0,1,2,3].map(i => $('r' + i));
+const legs = $('legs'), stps = [...document.querySelectorAll('.stp')], gates = [0, .34, .69];
+let tick = false;
+function layoutRail(){
+  const max = Math.max(1, root.scrollHeight - innerHeight);
+  secs.forEach((s, i) => { rails[i].style.top = (clamp((s.getBoundingClientRect().top + scrollY)/max, 0, 1)*100) + '%'; });
+}
+function frame(){
+  tick = false;
+  const y = window.scrollY || root.scrollTop, max = Math.max(1, root.scrollHeight - innerHeight), sp = clamp(y/max, 0, 1);
+  root.style.setProperty('--sp', sp.toFixed(4));
+  $('altv').textContent = (Math.round(sp*110)*100).toLocaleString('fr-FR') + ' m';
+  let cur = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight*.45) cur = i; });
+  rails.forEach((a, i) => { a.classList.toggle('on', i === cur); a.classList.toggle('past', i < cur); });
+  const p = clamp((innerHeight*.85 - legs.getBoundingClientRect().top)/(innerHeight*.55), 0, 1);
+  legs.style.setProperty('--p', p.toFixed(4));
+  stps.forEach((s, i) => s.classList.toggle('on', p >= gates[i]));
+}
+addEventListener('scroll', () => { if (!tick){ tick = true; requestAnimationFrame(frame); } }, {passive:true});
+addEventListener('resize', () => { layoutRail(); frame(); });
+addEventListener('load', () => { layoutRail(); frame(); });
+layoutRail(); frame(); init();
+</script>
+</body>
+</html>

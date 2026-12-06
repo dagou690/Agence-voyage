@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081A30">
+<script>try{var t=localStorage.getItem("bv_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>Baobab Voyages – Espace agence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/site.css">
+<style>
+main{padding:1.5rem var(--pad) 3.5rem;max-width:70rem;margin:0 auto;display:grid;gap:1.4rem}
+h1{font-size:clamp(1.7rem,3.6vw,2.7rem)}
+.chip{display:inline-flex;gap:.5rem;align-items:center;border:1px solid var(--line-2);border-radius:999px;padding:.3rem .5rem .3rem 1rem;font-size:.95rem;background:var(--glass)}
+.chip button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:1.2rem;line-height:1;width:1.6rem;height:1.6rem;border-radius:50%}
+.chip button:hover{color:var(--ink);background:var(--taken)}
+.top.logged-out{justify-content:center;text-align:center}
+.sect-note{color:var(--mute);font-size:.92rem;margin:-.4rem 0 1rem}
+td select{min-width:11rem}
+.top{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap}
+</style>
+</head>
+<body class="sub">
+<main>
+  <div class="top logged-out" id="topbar">
+    <h1>Espace agence</h1>
+    <div class="row"><span id="who" style="color:var(--mute)"></span><button class="btn g sm" id="out" type="button" hidden>Se déconnecter</button></div>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+
+  <div class="auth-wrap" id="login">
+    <div class="auth">
+      <div class="auth-info">
+        <div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+        <h2>Bienvenue à bord</h2>
+        <p>Un seul accès pour toute l'équipe Baobab Voyages. Votre rôle détermine ce que vous voyez.</p>
+        <ul class="ticks">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Personnel de l'agence</b> : affecter les pilotes aux vols et consulter les passagers.</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Pilotes</b> : consulter votre plan de vol et déclarer vos indisponibilités.</span></li>
+        </ul>
+      </div>
+      <form class="auth-form" id="loginForm">
+        <div><h3>Accès restreint</h3><p style="color:var(--mute);font-size:.95rem;margin-top:.3rem">Réservé au personnel de l'agence et aux pilotes.</p></div>
+        <div><label for="u">Identifiant</label><div class="ctl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/></svg><input id="u" autocomplete="username" placeholder="Votre identifiant" required></div></div>
+        <div><label for="pw">Mot de passe</label><div class="ctl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><input id="pw" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required><button class="eye" type="button" id="eye" aria-label="Afficher le mot de passe"><svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6a9.7 9.7 0 0 1 1.4-.1c6.4 0 10 6.1 10 6.1a17 17 0 0 1-3.2 3.9M6.6 7.2A17 17 0 0 0 2 12s3.6 6.5 10 6.5c1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
+        <button class="btn block" type="submit">Se connecter</button>
+        <div class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>Votre session se ferme automatiquement avec l'onglet.</div>
+      </form>
+    </div>
+  </div>
+
+  <section id="staff" hidden class="panel"><h2>Affectation des pilotes</h2>
+    <p class="sect-note">Choisissez un pilote pour chaque vol, puis validez avec « Affecter ». « Retirer » libère le vol.</p>
+    <div class="row" style="margin-bottom:1rem"><button class="btn" id="optimizeSchedule" type="button">Optimiser automatiquement les affectations</button></div>
+    <div class="tw"><table><thead><tr><th>Vol</th><th>Départ</th><th>Pilote</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+
+  <section id="pilot" hidden style="gap:1.4rem">
+    <div class="panel"><h2>Mon plan de vol</h2>
+      <div class="tw"><table><thead><tr><th>Vol</th><th>Trajet</th><th>Départ</th></tr></thead><tbody id="mine"></tbody></table></div></div>
+    <div class="panel"><h2>Mes indisponibilités</h2>
+      <p class="sect-note">Les jours déclarés ici ne vous seront pas affectés par l'agence.</p>
+      <div class="row" style="align-items:end"><div><label for="day">Jour indisponible</label><input id="day" type="date"></div><button class="btn" id="addDay" type="button">Ajouter</button></div>
+      <div class="row" id="days" style="margin-top:1rem"></div></div>
+  </section>
+</main>
+
+<script src="/js/site.js"></script>
+<script>
+const {$, esc, call, session} = BV;
+let role = null, pilots = [];
+const say = (t, bad) => { $('msg').className = 'msg ' + (bad ? 'err' : 'ok'); $('msg').textContent = t || ''; };
+
+function enter(u){
+  role = u.role;
+  $('login').style.display = 'none'; $('topbar').classList.remove('logged-out'); $('out').hidden = false; $('who').textContent = u.login + ' (' + u.role + ')';
+  return show();
+}
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  try{ const u = await call('POST', '/api/login', {login: $('u').value.trim(), password: $('pw').value}); session.set(u); say(''); await enter(u); }
+  catch(err){ say(err.message, 1); }
+};
+$('eye').onclick = () => { const on = $('pw').type === 'password'; $('pw').type = on ? 'text' : 'password'; $('eye').classList.toggle('on', on); $('eye').setAttribute('aria-label', on ? 'Masquer le mot de passe' : 'Afficher le mot de passe'); };
+$('out').onclick = async () => { try{ await call('POST', '/api/logout'); }catch(e){} session.set(null); location.reload(); };
+
+async function show(){
+  try{
+    if (role === 'personnel'){ $('staff').hidden = false; pilots = await call('GET', '/api/pilots'); await staff(); }
+    else { $('pilot').hidden = false; $('pilot').style.display = 'grid'; await mine(); }
+  }catch(e){
+    if (e.status === 401){ session.set(null); location.reload(); return; }
+    say(e.message, 1);
+  }
+}
+async function staff(){
+  const fl = await call('GET', '/api/schedule');
+  $('rows').innerHTML = fl.map(f => '<tr><td><b>' + esc(f.id) + '</b><br><span style="color:var(--mute)">' + esc(f.route) + '</span></td><td>' + esc(f.departure) + '</td><td><select data-f="' + esc(f.id) + '" aria-label="Pilote du vol ' + esc(f.id) + '"><option value="">— aucun —</option>' +
+    pilots.map(p => '<option value="' + p.id + '"' + (p.id === f.pilotId ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('') + '</select></td><td><div class="row"><button class="btn sm" type="button" data-a="' + esc(f.id) + '">Affecter</button><button class="btn g sm" type="button" data-r="' + esc(f.id) + '">Retirer</button></div></td></tr>').join('');
+  $('rows').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.a, v = $('rows').querySelector('select[data-f="' + id + '"]').value; if (!v){ say('Choisissez un pilote.', 1); return; }
+    try{ await call('POST', '/api/flights/' + id + '/pilot', {pilotId: +v}); say('Pilote affecté au vol ' + id + '.'); await staff(); }catch(e){ say(e.message, 1); await staff(); }
+  });
+  $('rows').querySelectorAll('[data-r]').forEach(b => b.onclick = async () => {
+    try{ await call('DELETE', '/api/flights/' + b.dataset.r + '/pilot'); say('Affectation retirée.'); await staff(); }catch(e){ say(e.message, 1); }
+  });
+}
+$('optimizeSchedule').onclick = async () => {
+  const button = $('optimizeSchedule');
+  if (!confirm('Remplacer les affectations actuelles par le meilleur planning possible pour les agences configurées ?')) return;
+  button.disabled = true; say('Optimisation des plannings en cours…');
+  try{
+    const result = await call('POST', '/api/schedule/optimize');
+    say('Optimisation terminée : ' + result.assignedFlights + '/' + result.totalFlights +
+      ' vols affectés, ' + result.pilotsUsed + ' pilotes mobilisés dans ' + result.agencies + ' agence(s).');
+    await staff();
+  }catch(e){ say(e.message, 1); }
+  finally{ button.disabled = false; }
+};
+async function mine(){
+  const fl = await call('GET', '/api/schedule');
+  $('mine').innerHTML = fl.length ? fl.map(f => '<tr><td><b>' + esc(f.id) + '</b></td><td>' + esc(f.route) + '</td><td>' + esc(f.departure) + '</td></tr>').join('')
+    : '<tr><td colspan="3" style="color:var(--mute)">Aucun vol affecté pour le moment.</td></tr>';
+  const d = await call('GET', '/api/unavailabilities');
+  $('days').innerHTML = d.length ? d.map(x => '<span class="chip">' + esc(x) + '<button type="button" aria-label="Retirer ' + esc(x) + '" data-d="' + esc(x) + '">×</button></span>').join('')
+    : '<span style="color:var(--mute)">Aucune indisponibilité déclarée.</span>';
+  $('days').querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
+    try{ await call('DELETE', '/api/unavailabilities/' + b.dataset.d); await mine(); }catch(e){ say(e.message, 1); }
+  });
+}
+$('addDay').onclick = async () => {
+  const v = $('day').value; if (!v){ say('Choisissez une date.', 1); return; }
+  try{ await call('POST', '/api/unavailabilities', {day: v}); say('Indisponibilité enregistrée.'); await mine(); }catch(e){ say(e.message, 1); }
+};
+
+/* Session déjà ouverte depuis la page Plan : on entre directement */
+const saved = session.get();
+if (saved) enter(saved);
+</script>
+</body>
+</html>

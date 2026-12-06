@@ -1,0 +1,213 @@
+/* ==========================================================================
+   Baobab Voyages – feuille de style commune (index, plan, pilotes)
+   Une seule palette, deux typographies, un seul jeu de boutons.
+   Sémantique des couleurs : turquoise = libre / valide, or = ma réservation,
+   rose = occupé / annulation, orange = action principale.
+   ========================================================================== */
+:root{
+  color-scheme:dark;
+  --abyss:#081A30;      /* fond de page */
+  --deep:#0E2745;       /* fonds de fenêtres */
+  --pop:rgba(8,26,48,.92);      /* bulles, menus */
+  --pop-2:rgba(14,39,69,.86);   /* barres vitrées */
+  --hdr:rgba(8,26,48,.5);
+  --hdr-s:rgba(8,26,48,.84);
+  --glass:rgba(255,255,255,.055);
+  --glass-2:rgba(255,255,255,.1);
+  --line:rgba(150,190,255,.18);
+  --line-2:rgba(150,190,255,.36);
+  --gridline:rgba(150,190,255,.07);
+  --text:#EAF2FF;
+  --mute:#9BB0CE;
+  --ink:#06172B;        /* texte posé sur les boutons colorés */
+  --on-text:#06172B;    /* texte posé sur un fond --text */
+  --orange:#FF7A1A;     /* actions principales */
+  --orange-h:#FF9540;
+  --free:#2FE0C0;       /* places libres, états valides */
+  --mine:#FFD166;       /* ma réservation */
+  --taken:#FF5470;      /* places occupées, annulation */
+  --free-t:#2FE0C0;     /* mêmes teintes, version « texte » */
+  --mine-t:#FFD166;
+  --taken-t:#FF5470;
+  --glow:rgba(47,224,192,.16);
+  --shadow:rgba(0,0,0,.4);
+  --scrim:rgba(3,10,20,.72);
+  --foot:rgba(3,10,20,.35);
+  --disp:"Unbounded","Arial Black",system-ui,sans-serif;
+  --body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --pad:clamp(1rem,5vw,4.5rem);
+  --r:1.25rem;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+/* ---- Thème clair : mêmes noms, autres valeurs (bouton soleil/lune dans l'en-tête) ---- */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --abyss:#F2F6FC;
+  --deep:#FFFFFF;
+  --pop:rgba(255,255,255,.97);
+  --pop-2:rgba(255,255,255,.9);
+  --hdr:rgba(255,255,255,.6);
+  --hdr-s:rgba(255,255,255,.9);
+  --glass:rgba(12,44,96,.045);
+  --glass-2:rgba(12,44,96,.09);
+  --line:rgba(12,44,96,.14);
+  --line-2:rgba(12,44,96,.3);
+  --gridline:rgba(12,44,96,.06);
+  --text:#0B2240;
+  --mute:#4A6082;
+  --on-text:#FFFFFF;
+  --orange:#FF7A1A;
+  --orange-h:#F26A00;
+  --free:#16B79A;
+  --mine:#F5B91E;
+  --taken:#EF4A67;
+  --free-t:#0B7F6A;
+  --mine-t:#8A5A00;
+  --taken-t:#C42443;
+  --glow:rgba(22,183,154,.16);
+  --shadow:rgba(12,44,96,.18);
+  --scrim:rgba(11,34,64,.45);
+  --foot:rgba(12,44,96,.05);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:6rem;background:var(--abyss)}
+html.tt *,html.tt *::before,html.tt *::after{transition:background-color .35s,color .35s,border-color .35s,fill .35s,stroke .35s!important}
+body{font-family:var(--body);font-size:1.05rem;line-height:1.55;color:var(--text);background:var(--abyss);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+/* Quadrillage fixe en fond (il ne bouge pas : pas de parallaxe) */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(var(--gridline) 1px,transparent 1px),linear-gradient(90deg,var(--gridline) 1px,transparent 1px);
+  background-size:4rem 4rem;
+  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 25%,#000 10%,transparent 78%);mask-image:radial-gradient(ellipse 80% 70% at 50% 25%,#000 10%,transparent 78%)}
+::selection{background:var(--orange);color:var(--ink)}
+a{color:inherit}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--disp);font-weight:700;letter-spacing:-.025em;line-height:1.12}
+h2{font-size:clamp(1.4rem,2.7vw,2.1rem);text-wrap:balance}
+:focus-visible{outline:2px solid var(--free);outline-offset:3px;border-radius:.5rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{padding-inline:var(--pad)}
+.sec{padding-block:clamp(3.5rem,8vw,6.5rem)}
+.lead{color:var(--mute);margin-top:.9rem;max-width:37rem}
+.note{margin-top:1rem;color:var(--mute);font-size:.95rem;min-height:1.4rem}
+.msg{font-size:.95rem;min-height:1.3rem}
+.msg.ok{color:var(--free-t)}.msg.err{color:var(--taken-t)}
+
+/* ---- Titres qui se « décodent » à l'apparition (site.js) ---- */
+html.js .dc-pre{opacity:0}
+.dc-w{display:inline-block;white-space:nowrap}
+.dc-c{display:inline-block;text-align:center}
+
+/* ---- En-tête flottant : il se resserre dès qu'on défile ---- */
+.site-h{position:fixed;top:calc(.8rem + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:50;
+  width:min(80rem,calc(100% - 1.6rem));display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:.45rem .5rem .45rem 1rem;border:1px solid var(--line);border-radius:999px;
+  background:var(--hdr);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+  transition:width .5s var(--ease),background .3s,box-shadow .3s}
+.site-h.solid{width:min(64rem,calc(100% - 1.6rem));background:var(--hdr-s);box-shadow:0 1.2rem 2.6rem var(--shadow)}
+.logo{display:flex;align-items:center;gap:.65rem;font-family:var(--disp);font-weight:700;font-size:.92rem;text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.logo i{width:2.2rem;height:2.2rem;border-radius:.75rem;background:var(--orange);display:grid;place-items:center;flex:none}
+.logo svg{width:1.15rem;fill:var(--ink);transform:rotate(45deg)}
+.site-h nav{display:flex;align-items:center;gap:.15rem;margin-left:auto;font-size:.93rem;font-weight:600}
+.site-h nav a{text-decoration:none;padding:.5rem .9rem;border-radius:999px;color:var(--mute);border:1px solid transparent;transition:background .2s,color .2s}
+.site-h nav a:hover{background:var(--glass-2);color:var(--text)}
+.site-h nav a[aria-current]{background:var(--glass-2);color:var(--text)}
+.site-h nav a.staff{border-color:var(--line-2);color:var(--text);margin-left:.4rem}
+.site-h nav a.staff:hover{background:var(--text);color:var(--on-text)}
+.hctl{display:flex;align-items:center;gap:.4rem}
+.theme{width:2.6rem;height:2.6rem;border:1px solid var(--line-2);background:transparent;color:var(--text);border-radius:50%;cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .3s var(--ease)}
+.theme:hover{background:var(--glass-2);transform:rotate(18deg)}
+.theme svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.theme .i-sun{display:none}
+:root[data-theme="light"] .theme .i-sun{display:block}
+:root[data-theme="light"] .theme .i-moon{display:none}
+.burger{display:none;width:2.6rem;height:2.6rem;border:1px solid var(--line-2);background:transparent;color:inherit;border-radius:50%;cursor:pointer;font-size:1.15rem;line-height:1}
+body.sub{padding-top:6.4rem}
+
+/* ---- Boutons ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid var(--orange);background:var(--orange);color:var(--ink);border-radius:999px;padding:.75rem 1.4rem;font:700 .95rem var(--body);text-decoration:none;cursor:pointer;text-align:center;transition:background .2s,border-color .2s,color .2s,box-shadow .25s,transform .15s}
+.btn:hover{background:var(--orange-h);border-color:var(--orange-h);box-shadow:0 0 0 .3rem rgba(255,122,26,.2)}
+.btn:active{transform:translateY(1px)}
+.btn.g{background:transparent;color:var(--text);border-color:var(--line-2)}
+.btn.g:hover{background:var(--text);color:var(--on-text);border-color:var(--text);box-shadow:none}
+.btn.d{background:var(--taken);border-color:var(--taken);color:var(--ink)}
+.btn.d:hover{background:#ff7b91;border-color:#ff7b91;box-shadow:0 0 0 .3rem rgba(255,84,112,.2)}
+.btn.off{background:var(--glass);border-color:var(--line);color:var(--mute);pointer-events:none}
+.btn.sm{padding:.5rem 1rem;font-size:.88rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+
+/* ---- Formulaires ---- */
+label{display:block;font-size:.85rem;font-weight:600;color:var(--mute);margin-bottom:.3rem}
+select,input{font:inherit;color:var(--text);background:var(--glass);border:1px solid var(--line);border-radius:.8rem;padding:.65rem .85rem;width:100%;transition:border-color .2s,box-shadow .2s}
+select option{background:var(--deep);color:var(--text)}
+select:focus,input:focus{outline:none;border-color:var(--free);box-shadow:0 0 0 3px rgba(47,224,192,.2)}
+input::placeholder{color:rgba(155,176,206,.6)}
+
+/* ---- Panneaux (pages internes) ---- */
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:1.5rem;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.panel h2{font-size:1.15rem;margin-bottom:1rem}
+table{width:100%;border-collapse:collapse;font-size:.98rem}
+th,td{text-align:left;padding:.8rem .6rem;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:600;font-size:.86rem}
+.tw{overflow-x:auto}
+dialog{margin:auto;background:var(--deep);color:var(--text);border:1px solid var(--line-2);border-radius:1.5rem;padding:1.8rem;width:min(25rem,92vw);box-shadow:0 2rem 5rem var(--shadow)}
+dialog::backdrop{background:var(--scrim);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog form{display:grid;gap:.95rem}
+
+/* ---- Champs avec icône, œil du mot de passe ---- */
+.ctl{position:relative}
+.ctl .ic{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);width:1.1rem;height:1.1rem;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:stroke .2s}
+.ctl input{padding-left:2.7rem}
+.ctl:focus-within .ic{stroke:var(--free-t)}
+.ctl .eye{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);width:2.2rem;height:2.2rem;border:0;background:none;color:var(--mute);border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.ctl .eye:hover{background:var(--glass-2);color:var(--text)}
+.ctl .eye svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ctl .eye .i-off{display:none}
+.ctl .eye.on .i-off{display:block}.ctl .eye.on .i-on{display:none}
+.ctl input[type=password]{padding-right:2.9rem}
+
+/* ---- Carte de connexion centrée (page Espace agence + fenêtre du plan) ---- */
+.auth-wrap{display:grid;place-items:center;min-height:min(62vh,38rem);padding-block:.5rem}
+.auth{width:100%;max-width:56rem;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);border:1px solid var(--line-2);border-radius:1.75rem;overflow:hidden;background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 2rem 4rem var(--shadow)}
+.auth-info{padding:2.2rem;display:flex;flex-direction:column;gap:1.1rem;justify-content:center;background:linear-gradient(160deg,var(--glass-2),transparent 75%);border-right:1px solid var(--line)}
+.auth-info h2{font-size:1.4rem}
+.auth-info p{color:var(--mute);font-size:.97rem}
+.auth-form{padding:2.2rem;display:grid;gap:1rem;align-content:center}
+.auth-form h3{font-size:1.05rem}
+.badge{width:3.4rem;height:3.4rem;border-radius:1.1rem;background:var(--orange);display:grid;place-items:center;box-shadow:0 .8rem 1.8rem rgba(255,122,26,.35)}
+.badge svg{width:1.7rem;height:1.7rem;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ticks{list-style:none;padding:0;display:grid;gap:.7rem;font-size:.95rem}
+.ticks li{display:flex;gap:.7rem;align-items:flex-start;color:var(--mute)}
+.ticks li b{color:var(--text);font-weight:600}
+.ticks svg{flex:none;width:1.15rem;height:1.15rem;margin-top:.15rem;fill:none;stroke:var(--free-t);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.secure{display:flex;gap:.5rem;align-items:center;color:var(--mute);font-size:.85rem}
+.secure svg{width:1rem;height:1rem;fill:none;stroke:var(--free-t);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn.block{width:100%}
+/* Fenêtre de connexion (plan) : tout est centré */
+dialog.dlg{width:min(27rem,92vw);text-align:center}
+dialog.dlg .badge{margin:0 auto .2rem}
+dialog.dlg form{text-align:left}
+dialog.dlg .head{display:grid;gap:.4rem;justify-items:center;text-align:center}
+dialog.dlg .head h2{font-size:1.3rem}
+dialog.dlg .head p{color:var(--mute);font-size:.95rem}
+dialog.dlg .ticks{margin-top:.2rem}
+@media (max-width:760px){
+  .auth{grid-template-columns:1fr}
+  .auth-info{border-right:0;border-bottom:1px solid var(--line);padding:1.6rem}
+  .auth-form{padding:1.6rem}
+}
+
+/* ---- Pied de page commun ---- */
+.site-f{margin-top:2rem;border-top:1px solid var(--line);background:var(--foot);padding:3.5rem var(--pad) calc(3rem + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:2.2rem;color:var(--mute);font-size:.98rem}
+.site-f b{display:block;color:var(--text);font-family:var(--disp);font-size:.85rem;font-weight:700;margin-bottom:.4rem}
+.site-f a{display:block;margin-top:.55rem;text-decoration:none;width:max-content}
+.site-f a:hover{color:var(--text);text-decoration:underline}
+
+@media (max-width:900px){
+  .burger{display:grid;place-items:center}
+  .site-h nav{position:absolute;left:0;right:0;top:calc(100% + .5rem);flex-direction:column;align-items:stretch;background:var(--pop);border:1px solid var(--line-2);border-radius:1.4rem;padding:.6rem;gap:.15rem;display:none;box-shadow:0 1.5rem 3rem var(--shadow)}
+  .site-h nav.open{display:flex}
+  .site-h nav a{padding:.8rem 1rem}
+  .site-h nav a.staff{margin:.3rem 0 0;text-align:center}
+  .site-f{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}

@@ -1,0 +1,2 @@
+Le nouveau design de Baobab Voyages est entièrement dessiné (globe animé, grille, avion en vue de dessus) :
+il n'a plus besoin de photo d'avion. Ce dossier peut rester vide, ou accueillir plus tard votre logo (voir js/site.js, constante LOGO).

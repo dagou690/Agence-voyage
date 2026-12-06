@@ -44,6 +44,10 @@ h1{font-size:clamp(1.5rem,3vw,2.3rem)}
 .seat.t{background:var(--taken)}
 .seat.m{background:var(--mine)}
 .seat.sel{outline:3px solid var(--ink);outline-offset:2px;z-index:3;box-shadow:inset -.35rem 0 0 rgba(6,23,43,.25),0 0 0 .55rem rgba(6,23,43,.18)}
+.seat:focus-visible{outline:3px solid #FF7A1A;outline-offset:2px;border-radius:.55rem .25rem .25rem .55rem;transform:scale(1.18);z-index:4}
+.kbd-hint{font-size:.82rem;color:var(--mute);text-align:center;padding-inline:var(--pad)}
+.kbd-hint kbd{font:600 .75rem var(--body);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:.35rem;padding:.05rem .35rem;background:var(--glass)}
+@media (hover:none){.kbd-hint{display:none}}
 
 /* Panneau de réservation : bandeau centré en bas de l'écran */
 .side{width:min(64rem,calc(100% - 2*var(--pad)));margin:0 auto;padding:1.2rem 1.6rem 1.3rem;max-height:40vh;overflow:auto;display:flex;justify-content:center;
@@ -97,11 +101,10 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem}dt{color:var(--m
     </div>
     <div class="who"><span id="who">Visiteur (accès client)</span><button class="btn g sm" id="loginBtn" type="button">Accès restreint</button></div>
   </div>
-  <div class="msg" id="flash" role="status"></div>
-
-  <div class="stage" id="stage" tabindex="0" aria-label="Plan de l'avion, vue de dessus">
-    <div class="pbox" id="pbox"><div class="plane" id="plane"><div class="wing u"></div><div class="wing d"></div><div class="fus" id="fus"><div class="cock"></div></div></div></div>
+  <div class="stage" id="stage" aria-label="Plan de l'avion, vue de dessus">
+    <div class="pbox" id="pbox"><div class="plane" id="plane"><div class="wing u"></div><div class="wing d"></div><div class="fus" id="fus" role="group" aria-label="Sièges : flèches pour se déplacer, Entrée pour choisir"><div class="cock"></div></div></div></div>
   </div>
+  <p class="kbd-hint">Au clavier : <kbd>Tab</kbd> jusqu'au plan, <kbd>←</kbd><kbd>→</kbd> rangées, <kbd>↑</kbd><kbd>↓</kbd> sièges, <kbd>Entrée</kbd> pour choisir.</p>
 
   <aside class="side" id="side" aria-live="polite"></aside>
 </main>
@@ -130,7 +133,7 @@ let mine = BV.mine.get();
 let editing = false, editData = null;
 const saveMine = () => BV.mine.set(mine);
 const key = id => fid + ':' + id, isMine = id => !!mine[key(id)];
-const flash = (t, bad) => { const f = $('flash'); f.className = 'msg ' + (bad ? 'err' : 'ok'); f.textContent = t || ''; };
+const flash = (t, bad) => BV.toast(t, bad ? 'err' : '');
 
 async function init(){
   const fl = await call('GET', '/api/flights'); flightList = fl;
@@ -138,7 +141,7 @@ async function init(){
   const qp = new URLSearchParams(location.search);
   fid = fl.some(f => f.id === qp.get('flight')) ? qp.get('flight') : fl[0].id;
   $('flight').value = fid;
-  $('flight').onchange = e => { fid = e.target.value; sel = null; editing = false; editData = null; flash(''); load(); };
+  $('flight').onchange = e => { fid = e.target.value; sel = cursor = null; editing = false; editData = null; flash(''); load(); };
   await load();
   const qs = qp.get('seat');
   if (qs && /^\d{1,2}[A-F]$/.test(qs)){
@@ -153,33 +156,58 @@ async function fetchSeats(){
   ROWS = d.rows; LETTERS = d.letters; taken = new Set(d.taken);
   $('net').textContent = 'Agence : ' + d.agency + (d.offline && d.offline.length ? ' · Injoignable : ' + d.offline.join(', ') + ' (places de cette agence non visibles)' : '');
 }
-$('findSeat').onclick = async () => {
-  try{ const r = await call('GET', '/api/flights/' + fid + '/free-seat'); sel = r.seat; flash('Première place libre : ' + r.seat + '.'); draw(); panel(); }
+$('findSeat').onclick = () => BV.busy($('findSeat'), async () => {
+  try{ const r = await call('GET', '/api/flights/' + fid + '/free-seat'); sel = cursor = r.seat; flash('Première place libre : ' + r.seat + '.'); draw(); panel(); }
   catch(e){ flash(e.message, 1); }
-};
+});
 async function load(){ await fetchSeats(); draw(); panel(); }
 async function refresh(){
   try{ const before = sel && taken.has(sel); await fetchSeats(); draw(); if (sel && taken.has(sel) !== before) panel(); }catch(e){}
 }
 
-function draw(){
-  const fus = $('fus'); [...fus.querySelectorAll('.col')].forEach(c => c.remove());
+/* Les sièges sont construits une fois par disposition, puis seulement mis à jour :
+   le rafraîchissement automatique ne fait plus perdre le focus clavier ni le survol. */
+let layout = '', seats = {}, cursor = null;
+function build(){
+  const fus = $('fus'); [...fus.querySelectorAll('.col')].forEach(c => c.remove()); seats = {};
+  const half = Math.ceil(LETTERS.length / 2);
   for (let n = 1; n <= ROWS; n++){
     const col = document.createElement('div'); col.className = 'col'; col.innerHTML = '<div class="rn">' + n + '</div>';
     const g1 = document.createElement('div'), g2 = document.createElement('div'); g1.className = 'grp'; g2.className = 'grp';
     LETTERS.forEach((l, i) => {
-      const id = n + l, b = document.createElement('button'); b.type = 'button';
-      const st = isMine(id) ? 'm' : taken.has(id) ? 't' : '';
-      b.className = 'seat' + (st ? ' ' + st : '') + (sel === id ? ' sel' : '');
-      b.setAttribute('aria-label', 'Place ' + id + ', ' + (st === 'm' ? 'ma réservation' : st === 't' ? 'occupée' : 'libre'));
-      b.onclick = () => { sel = id; editing = false; editData = null; flash(''); draw(); panel(); };
-      (i < 3 ? g1 : g2).appendChild(b);
+      const id = n + l, b = document.createElement('button'); b.type = 'button'; b.dataset.id = id;
+      b.onclick = () => { sel = cursor = id; editing = false; editData = null; draw(); panel(); };
+      seats[id] = b; (i < half ? g1 : g2).appendChild(b);
     });
     const a = document.createElement('div'); a.className = 'aisle'; col.append(g1, a, g2); fus.appendChild(col);
   }
-  $('nTaken').textContent = taken.size; $('nFree').textContent = ROWS * 6 - taken.size;
+  layout = ROWS + '|' + LETTERS.join('');
+}
+function draw(){
+  if (layout !== ROWS + '|' + LETTERS.join('')) build();
+  const home = seats[cursor] ? cursor : seats[sel] ? sel : '1' + LETTERS[0];
+  for (const id in seats){
+    const b = seats[id], st = isMine(id) ? 'm' : taken.has(id) ? 't' : '';
+    const cls = 'seat' + (st ? ' ' + st : '') + (sel === id ? ' sel' : '');
+    if (b.className !== cls) b.className = cls;
+    b.setAttribute('aria-label', 'Place ' + id + ', ' + (st === 'm' ? 'ma réservation' : st === 't' ? 'occupée' : 'libre'));
+    if (sel === id) b.setAttribute('aria-pressed', 'true'); else b.removeAttribute('aria-pressed');
+    b.tabIndex = id === home ? 0 : -1;
+  }
+  $('nTaken').textContent = taken.size; $('nFree').textContent = ROWS * LETTERS.length - taken.size;
   fit();
 }
+/* Flèches : ← → changent de rangée, ↑ ↓ de siège dans la rangée, Début/Fin vont aux extrémités */
+$('fus').addEventListener('keydown', e => {
+  const id = e.target.dataset && e.target.dataset.id; if (!id) return;
+  const mv = {ArrowRight:[1,0], ArrowLeft:[-1,0], ArrowDown:[0,1], ArrowUp:[0,-1], Home:[-ROWS,0], End:[ROWS,0]}[e.key];
+  if (!mv) return;
+  e.preventDefault();
+  const n = Math.max(1, Math.min(ROWS, parseInt(id, 10) + mv[0]));
+  const li = Math.max(0, Math.min(LETTERS.length - 1, LETTERS.indexOf(id.slice(-1)) + mv[1]));
+  const next = seats[n + LETTERS[li]]; if (!next) return;
+  seats[id].tabIndex = -1; next.tabIndex = 0; cursor = next.dataset.id; next.focus();
+});
 
 function fit(){
   const st = $('stage'), pl = $('plane'), box = $('pbox'); if (!st || !pl.offsetWidth) return;
@@ -226,9 +254,9 @@ async function panel(){
         '<div class="msg" id="m" role="status"></div><div class="row"><button class="btn" id="saveEdit" type="button">Enregistrer</button>' +
         '<button class="btn g" id="cancelEdit" type="button">Annuler les modifications</button></div></div></div>';
       $('cancelEdit').onclick = () => { editing = false; editData = null; panel(); };
-      $('saveEdit').onclick = async () => {
+      $('saveEdit').onclick = () => BV.busy($('saveEdit'), async () => {
         const name = $('editName').value.trim();
-        if (!name){ msg('Saisissez le nom du passager.', 1); return; }
+        if (!name){ msg('Saisissez le nom du passager.', 1); $('editName').focus(); return; }
         const newSeat = $('editSeat').value;
         try{
           const r = await call('PUT', '/api/flights/' + fid + '/reservations/' + id, {
@@ -236,16 +264,18 @@ async function panel(){
           }, {'X-Cancel-Code': reservation.code});
           delete mine[key(id)];
           mine[key(r.seat)] = {code: reservation.code, name, phone: $('editPhone').value, email: $('editEmail').value};
-          saveMine(); sel = r.seat; editing = false; editData = null; await load();
+          saveMine(); sel = cursor = r.seat; editing = false; editData = null; await load();
           flash(r.verified === false ? 'Réservation modifiée. Une agence est injoignable : la vérification sera refaite automatiquement.' : 'Réservation modifiée.');
         }catch(e){ if (e.status === 409) await load(); flash(e.message, 1); }
-      };
+      });
       return;
     }
-    side.innerHTML = '<div class="sd">' + ID(id, 'm', 'Votre réservation') + '<div class="sd-main"><p>Réservée au nom de <b>' + esc(mine[key(id)].name) + '</b>. Gardez cette page ou retrouvez la place dans « Mes réservations ».</p><div class="msg" id="m"></div><div class="row"><button class="btn d" id="cx" type="button">Annuler la réservation</button><a class="btn g" href="/#reservations">Mes réservations</a></div></div></div>';
-    side.querySelector('.row').insertAdjacentHTML('afterbegin', '<button class="btn" id="edit" type="button">Modifier</button>');
-    $('edit').onclick = () => beginEdit(id);
-    $('cx').onclick = () => cancel(id, reservation.code); return;
+    side.innerHTML = '<div class="sd">' + ID(id, 'm', 'Votre réservation') + '<div class="sd-main"><p>Réservée au nom de <b>' + esc(reservation.name) + '</b>.</p>' +
+      '<p class="fine">' + ICON_OK + '<span>Code de réservation <span class="code-pill">' + esc(reservation.code) + '<button type="button" id="cp">Copier</button></span><br>Notez-le : avec le vol et la place, il permet de retrouver la réservation sur un autre appareil.</span></p>' +
+      '<div class="msg" id="m"></div><div class="row"><button class="btn" id="edit" type="button">Modifier</button><button class="btn d" id="cx" type="button">Annuler la réservation</button><a class="btn g" href="/#reservations">Mes réservations</a></div></div></div>';
+    $('cp').onclick = () => copyCode(reservation.code);
+    $('edit').onclick = () => BV.busy($('edit'), () => beginEdit(id));
+    $('cx').onclick = () => cancel(id, reservation.code, $('cx')); return;
   }
   if (!taken.has(id)){
     const IC = {
@@ -260,15 +290,19 @@ async function panel(){
       '<div><label for="pe">E-mail <span class="opt">(facultatif)</span></label><div class="ctl">' + IC.mail + '<input id="pe" type="email" autocomplete="email" placeholder="nom@mail.ci"></div></div></div>' +
       '<div class="msg" id="m" role="status"></div>' +
       '<div class="row"><button class="btn" id="bk" type="button">Réserver la place ' + id + '</button><span class="fine">' + ICON_OK + 'Annulable à tout moment depuis « Mes réservations ».</span></div></div></div>';
-    $('bk').onclick = async () => {
-      const name = $('pn').value.trim(); if (!name){ msg('Saisissez le nom du passager.', 1); return; }
+    if (matchMedia('(hover: hover)').matches) $('pn').focus({preventScroll: true});   // pas sur mobile : le clavier masquerait le plan
+    $('pn').addEventListener('keydown', e => { if (e.key === 'Enter') $('bk').click(); });
+    $('bk').onclick = () => BV.busy($('bk'), async () => {
+      const name = $('pn').value.trim(); if (!name){ msg('Saisissez le nom du passager.', 1); $('pn').focus(); return; }
+      const email = $('pe').value.trim();
+      if (email && !$('pe').checkValidity()){ msg('Adresse e-mail invalide.', 1); $('pe').focus(); return; }
       try{
-        const phone = $('pp').value, email = $('pe').value;
+        const phone = $('pp').value;
         const r = await call('POST', '/api/flights/' + fid + '/reservations', {seat: id, name, phone, email});
         mine[key(id)] = {code: r.cancelCode, name, phone, email}; saveMine(); await load();
-        flash(r.verified === false ? 'Place ' + id + ' enregistrée. Une autre agence est injoignable : la vérification sera refaite automatiquement.' : 'Place ' + id + ' réservée.');
+        flash(r.verified === false ? 'Place ' + id + ' enregistrée. Une autre agence est injoignable : la vérification sera refaite automatiquement.' : 'Place ' + id + ' réservée. Votre code : ' + r.cancelCode + '.');
       }catch(e){ msg(e.message, 1); if (e.status === 409) await load(); }
-    }; return;
+    }); return;
   }
   if (!token){
     side.innerHTML = '<div class="sd one">' + ID(id, 't', 'Place occupée') + '<p>Connectez-vous pour voir le passager.</p><div class="row"><button class="btn" id="lg" type="button">Accès restreint</button></div></div>';
@@ -281,15 +315,23 @@ async function panel(){
     if (role === 'personnel') h += '<dt>Téléphone</dt><dd>' + esc(d.phone || '—') + '</dd><dt>E-mail</dt><dd>' + esc(d.email || '—') + '</dd>';
     h += '</dl><p>Session : ' + esc(role) + '.</p><div class="msg" id="m"></div>';
     if (role === 'personnel') h += '<div class="row"><button class="btn d" id="cx" type="button">Annuler la réservation</button></div>';
-    side.innerHTML = h + '</div></div>'; if ($('cx')) $('cx').onclick = () => cancel(id, null);
+    side.innerHTML = h + '</div></div>'; if ($('cx')) $('cx').onclick = () => cancel(id, null, $('cx'));
   }catch(e){ if (e.status === 401){ setUser(null); panel(); } else side.innerHTML = '<div class="sd one"><p class="msg err">' + esc(e.message) + '</p></div>'; }
 }
 const msg = (t, bad) => { const m = $('m'); if (m){ m.className = 'msg ' + (bad ? 'err' : 'ok'); m.textContent = t; } };
-async function cancel(id, code){
-  try{
-    await call('DELETE', '/api/flights/' + fid + '/reservations/' + id, null, code ? {'X-Cancel-Code': code} : {});
-    delete mine[key(id)]; saveMine(); sel = null; await load(); flash('Réservation de la place ' + id + ' annulée.');
-  }catch(e){ msg(e.message, 1); }
+async function cancel(id, code, btn){
+  const ok = await BV.ask({title: 'Annuler la place ' + id + ' ?', text: 'La place sera aussitôt libérée pour les autres voyageurs. Cette action est définitive.', ok: 'Annuler la réservation', cancel: 'Garder', danger: true});
+  if (!ok) return;
+  await BV.busy(btn, async () => {
+    try{
+      await call('DELETE', '/api/flights/' + fid + '/reservations/' + id, null, code ? {'X-Cancel-Code': code} : {});
+      delete mine[key(id)]; saveMine(); sel = null; await load(); flash('Réservation de la place ' + id + ' annulée.');
+    }catch(e){ msg(e.message, 1); }
+  });
+}
+async function copyCode(code){
+  try{ await navigator.clipboard.writeText(code); flash('Code ' + code + ' copié.'); }
+  catch(e){ flash('Copie impossible : notez le code ' + code + '.', 1); }
 }
 async function beginEdit(id){
   try{

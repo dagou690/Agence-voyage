@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#081A30">
-<script>try{var t=localStorage.getItem("bv_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("bv_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}
+/* Écran d'ouverture : une seule fois par session, jamais si l'utilisateur réduit les animations */
+try{if(!sessionStorage.getItem("bv_intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro")}catch(e){}</script>
 <title>Baobab Voyages – Où voulez-vous voyager ?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -91,6 +93,17 @@ h1{font-size:clamp(1.9rem,3.9vw,3.3rem);text-wrap:balance}
 .tk-stub{border-left:2px dashed var(--line-2);padding:1.2rem 1.2rem;display:flex;flex-direction:column;gap:.55rem;justify-content:center}
 .seatbadge{display:inline-grid;place-items:center;min-width:3.5rem;height:3.5rem;border-radius:1rem;background:var(--mine);color:var(--ink);font:700 1rem var(--disp);flex:none}
 .rs small{color:var(--mute);font-size:.92rem}
+.rs .code-pill{margin-top:.5rem}
+/* Retrouver une réservation faite sur un autre appareil */
+.find{margin-top:1.6rem;border:1px dashed var(--line-2);border-radius:1.25rem;padding:1.2rem 1.4rem}
+.find summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:.6rem}
+.find summary::-webkit-details-marker{display:none}
+.find summary::before{content:"+";display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;border:1px solid var(--line-2);font-weight:600;transition:transform .2s}
+.find[open] summary::before{transform:rotate(45deg)}
+.find summary span{color:var(--mute);font-weight:500;font-size:.92rem}
+.find form{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,1fr) auto;gap:.8rem;align-items:end;margin-top:1.1rem}
+.find .msg{grid-column:1/-1}
+@media (max-width:760px){.find form{grid-template-columns:1fr 1fr}.find form>:first-child,.find form .btn{grid-column:1/-1}}
 
 /* ---------- Rail d'altitude (grands écrans) et jauge (mobile) ---------- */
 .rail{position:fixed;right:1.1rem;top:50%;transform:translateY(-50%);height:min(50vh,26rem);width:2rem;z-index:40;display:none}
@@ -106,6 +119,124 @@ h1{font-size:clamp(1.9rem,3.9vw,3.3rem);text-wrap:balance}
 .meter{position:fixed;top:0;left:0;height:3px;width:calc(var(--sp,0)*100%);background:var(--orange);z-index:60}
 @media (min-width:1100px){.rail{display:block}.meter{display:none}}
 
+/* ---------- Écran d'ouverture : carte du monde en points + compteur ---------- */
+.pre{display:none}
+html.intro .pre{display:grid;position:fixed;inset:0;z-index:100;background:var(--abyss);place-items:center;transition:clip-path .9s cubic-bezier(.7,0,.2,1)}
+html.intro body{overflow:hidden}
+.pre.go{clip-path:inset(0 0 100% 0)}
+.pre-in{width:min(56rem,92vw);display:grid;gap:1.4rem;justify-items:center}
+.pre canvas{width:100%;aspect-ratio:2/1;display:block}
+.pre-row{width:100%;display:flex;justify-content:space-between;align-items:end;font-family:var(--disp)}
+.pre-row b{font-size:clamp(2.6rem,7vw,5rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.pre-row span{color:var(--mute);font:600 .85rem var(--body);letter-spacing:.14em;text-transform:uppercase}
+.pre-bar{width:100%;height:2px;background:var(--line)}
+.pre-bar i{display:block;height:100%;width:0;background:var(--orange)}
+
+/* ---------- Chiffres en direct ---------- */
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line-2)}
+.num{padding:2.2rem 1.4rem;border-right:1px solid var(--line)}
+.num:last-child{border-right:0}
+.num b{display:block;font:700 clamp(2.2rem,5vw,3.8rem)/1 var(--disp);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.num b small{font-size:.45em;color:var(--free-t);margin-left:.15em;letter-spacing:0}
+.num span{display:block;margin-top:.7rem;color:var(--mute);font-size:.95rem}
+
+/* ---------- Envol : section épinglée, l'avion s'assemble puis décolle au défilement ---------- */
+.fly{position:relative;height:340vh}
+.fly-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:2rem;padding-inline:var(--pad)}
+.fly-cap{position:relative;min-height:16rem}
+.fly-cap article{position:absolute;inset:auto 0 auto 0;top:50%;transform:translateY(calc(-50% + 1.5rem));opacity:0;transition:opacity .45s,transform .6s var(--ease);pointer-events:none}
+.fly-cap article.on{opacity:1;transform:translateY(-50%);pointer-events:auto}
+.fly-cap .k{font:600 .8rem var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--free-t)}
+.fly-cap h2{margin-top:.8rem;font-size:clamp(1.8rem,3.6vw,3rem)}
+.fly-cap p{margin-top:1rem;color:var(--mute);max-width:24rem}
+.fly-stage{position:relative;height:min(82vh,46rem);display:grid;place-items:center}
+.fly-stage svg{height:100%;width:auto;max-width:100%;overflow:visible;
+  transform:translateY(calc(var(--tk,0)*-30vh)) scale(calc(1 - var(--tk,0)*.58)) rotate(calc(var(--tk,0)*6deg));filter:drop-shadow(0 2.5rem 2.5rem var(--shadow))}
+.fly-stage .part{transition:none}
+.pl-body{fill:url(#plBody)}
+.pl-wing{fill:url(#plWing)}
+.pl-eng{fill:#5D7394}
+.pl-glass{fill:#0E2745}
+.pl-roof{fill:url(#plBody)}
+.pl-seat{fill:var(--free)}
+.pl-seat.t{fill:var(--taken)}
+.pl-floor{fill:#E8EEF7}
+:root[data-theme="light"] .pl-floor{fill:#F4F7FB}
+.runway{position:absolute;left:50%;top:0;bottom:0;width:7rem;transform:translateX(-50%);opacity:calc(1 - var(--tk,0)*2.2);
+  background:linear-gradient(90deg,transparent 0 46%,var(--line-2) 46% 54%,transparent 54%) 0 calc(var(--rw,0)*1px)/100% 5rem,linear-gradient(90deg,var(--glass) ,var(--glass));border-inline:1px solid var(--line)}
+.cloud{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(234,242,255,.5),rgba(234,242,255,0));filter:blur(6px);pointer-events:none;opacity:var(--tk,0)}
+:root[data-theme="light"] .cloud{background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0))}
+.fly-gauges{display:grid;gap:1.6rem;justify-items:end;text-align:right}
+.gauge span{display:block;color:var(--mute);font:600 .8rem var(--body);letter-spacing:.14em;text-transform:uppercase}
+.gauge b{display:block;font:700 clamp(2rem,4.4vw,3.4rem)/1.05 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.gauge b small{font-size:.38em;color:var(--mute);letter-spacing:0;margin-left:.2em}
+.fly-prog{width:10rem;height:2px;background:var(--line-2)}
+.fly-prog i{display:block;height:100%;width:calc(var(--fp,0)*100%);background:var(--orange)}
+
+/* Version 3D : le canevas occupe toute la section, textes au-dessus */
+.fly-gl{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s}
+.fly3d .fly-gl{opacity:1}
+.fly-cap,.fly-gauges{position:relative;z-index:1}
+.fly3d .fly-stage>svg,.fly3d .runway,.fly3d .cloud{display:none}
+.fly3d .fly-cap h2,.fly3d .fly-cap p,.fly3d .gauge{text-shadow:0 1px 18px var(--abyss),0 0 2px var(--abyss)}
+
+/* ---------- Pourquoi Baobab : cartes ---------- */
+.why{margin-top:2.6rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+.card{position:relative;padding:1.6rem 1.4rem 1.8rem;border:1px solid var(--line);border-radius:var(--r);background:var(--glass);overflow:hidden;transition:transform .35s var(--ease),border-color .3s}
+.card::after{content:"";position:absolute;inset:auto -30% -60% auto;width:14rem;height:14rem;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);opacity:0;transition:opacity .4s}
+.card:hover{transform:translateY(-.4rem);border-color:var(--line-2)}
+.card:hover::after{opacity:1}
+.card .no{font:700 .8rem var(--disp);color:var(--mute)}
+.card svg{display:block;width:2.4rem;height:2.4rem;margin:1.6rem 0 1.2rem;fill:none;stroke:var(--free-t);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.card b{display:block;font:600 1.05rem var(--disp);letter-spacing:-.02em}
+.card p{margin-top:.6rem;color:var(--mute);font-size:.95rem}
+
+/* ---------- FAQ ---------- */
+.faq{margin-top:2.2rem;border-top:1px solid var(--line-2);max-width:56rem}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.3rem .2rem;font-weight:700;font-size:1.08rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;border:1px solid var(--line-2);font-weight:500;transition:transform .3s var(--ease),background .2s}
+.faq details[open] summary::after{transform:rotate(45deg);background:var(--glass-2)}
+.faq summary:hover{color:var(--free-t)}
+.faq p{color:var(--mute);padding:0 .2rem 1.4rem;max-width:44rem}
+
+/* ---------- Appel final ---------- */
+.cta{position:relative;overflow:hidden;margin:0 var(--pad) 1rem;border-radius:2rem;border:1px solid var(--line-2);padding:clamp(3rem,9vw,7rem) clamp(1.4rem,5vw,4rem);text-align:center;
+  background:radial-gradient(60% 80% at 50% 120%,rgba(255,122,26,.25),transparent 70%),linear-gradient(180deg,var(--glass),transparent)}
+.cta h2{font-size:clamp(2.2rem,6.5vw,5.2rem);letter-spacing:-.045em}
+.cta p{margin:1.2rem auto 0;color:var(--mute);max-width:32rem}
+.cta .row{justify-content:center;margin-top:2rem}
+.cta .cplane{position:absolute;width:3rem;fill:var(--text);opacity:.85;left:-4rem;top:28%;transform:rotate(90deg)}
+@media (prefers-reduced-motion:no-preference){.cta.seen .cplane{animation:cross 9s linear infinite}}
+@keyframes cross{from{left:-4rem;top:34%}to{left:calc(100% + 4rem);top:12%}}
+
+/* Apparition douce des blocs au défilement */
+@media (prefers-reduced-motion:no-preference){
+  html.js .rv{opacity:0;transform:translateY(1.6rem);transition:opacity .7s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--d,0)*90ms)}
+  html.js .rv.in{opacity:1;transform:none}
+}
+
+/* Animations réduites : pas d'épinglage, l'avion est montré assemblé, cabine ouverte */
+@media (prefers-reduced-motion:reduce){
+  .fly{height:auto}
+  .fly-pin{position:relative;height:auto;min-height:100vh;padding-block:5rem}
+}
+@media (max-width:1100px){
+  .why{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .num:nth-child(2){border-right:0}.num:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .fly{height:300vh}
+  .fly-pin{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;padding-block:5.5rem 1.2rem;gap:.6rem}
+  .fly-cap{min-height:8.5rem}
+  .fly-cap h2{font-size:1.5rem;margin-top:.4rem}.fly-cap p{margin-top:.5rem;font-size:.95rem}
+  .fly-stage{height:auto;min-height:0;align-self:stretch}
+  .fly-gauges{grid-auto-flow:column;justify-content:space-between;justify-items:start;text-align:left}
+  .fly-prog{display:none}
+  .why{grid-template-columns:1fr}
+}
 @media (max-width:900px){
   .hero{padding-top:6.5rem}
   .hero-in{grid-template-columns:1fr;grid-template-areas:"copy" "globe" "search" "foot"}
@@ -129,13 +260,23 @@ h1{font-size:clamp(1.9rem,3.9vw,3.3rem);text-wrap:balance}
 </style>
 </head>
 <body>
+<div class="pre" id="pre" aria-hidden="true">
+  <div class="pre-in">
+    <canvas id="preMap"></canvas>
+    <div class="pre-row"><span>Baobab Voyages · Abidjan</span><b id="preN">0</b></div>
+    <div class="pre-bar"><i id="preBar"></i></div>
+  </div>
+</div>
 <div class="meter" aria-hidden="true"></div>
 <nav class="rail" aria-label="Rubriques de la page">
   <div class="rl"><i></i></div>
   <a href="#top" id="r0"><span>Accueil</span></a>
-  <a href="#vols" id="r1"><span>Vols</span></a>
-  <a href="#voyage" id="r2"><span>Comment ça marche</span></a>
-  <a href="#reservations" id="r3"><span>Mes réservations</span></a>
+  <a href="#envol" id="r1"><span>Envol</span></a>
+  <a href="#vols" id="r2"><span>Vols</span></a>
+  <a href="#pourquoi" id="r3"><span>Pourquoi Baobab</span></a>
+  <a href="#voyage" id="r4"><span>Comment ça marche</span></a>
+  <a href="#reservations" id="r5"><span>Mes réservations</span></a>
+  <a href="#faq" id="r6"><span>Questions</span></a>
   <div class="alt">altitude<b id="altv">0 m</b></div>
 </nav>
 
@@ -174,11 +315,75 @@ h1{font-size:clamp(1.9rem,3.9vw,3.3rem);text-wrap:balance}
   </div>
 </section>
 
+<section class="wrap" aria-label="Baobab Voyages en chiffres">
+  <div class="nums">
+    <div class="num rv"><b data-n="0" id="nOpen">0</b><span>vols ouverts à la réservation</span></div>
+    <div class="num rv" style="--d:1"><b data-n="0" id="nSeats">0</b><span>places libres en ce moment</span></div>
+    <div class="num rv" style="--d:2"><b data-n="0" id="nDest">0</b><span>destinations au départ d'Abidjan</span></div>
+    <div class="num rv" style="--d:3"><b data-n="0" id="nCab">0</b><span>sièges par appareil, tous visibles sur le plan</span></div>
+  </div>
+</section>
+
+<section class="fly" id="envol" aria-label="De l'assemblage au décollage">
+  <div class="fly-pin" id="flyPin">
+    <div class="fly-cap" id="flyCap">
+      <article class="on"><span class="k">01 · Préparation</span><h2>Chaque pièce à sa place.</h2><p>Un appareil, 24 rangées, 144 sièges. Faites défiler pour l'assembler.</p></article>
+      <article><span class="k">02 · Cabine</span><h2>Votre siège, en direct.</h2><p id="flyCabin">Le toit s'ouvre sur la cabine du prochain vol : en vert les places libres, en rose les places prises, toutes agences confondues.</p></article>
+      <article><span class="k">03 · Décollage</span><h2>Abidjan. Puis le monde.</h2><p>Plus qu'à choisir votre destination.</p><div class="row" style="margin-top:1.4rem"><a class="btn" href="#vols">Choisir mon vol</a></div></article>
+    </div>
+    <div class="fly-stage">
+      <div class="runway" aria-hidden="true"></div>
+      <div class="cloud" style="width:16rem;height:9rem;left:-6%;top:-30%" data-k="1.1"></div>
+      <div class="cloud" style="width:22rem;height:11rem;right:-14%;top:-55%" data-k="1.5"></div>
+      <div class="cloud" style="width:12rem;height:7rem;left:12%;top:-80%" data-k="1.9"></div>
+      <div class="cloud" style="width:18rem;height:9rem;right:4%;top:-105%" data-k="1.3"></div>
+      <div class="cloud" style="width:14rem;height:8rem;left:30%;top:-130%" data-k="1.7"></div>
+      <div class="cloud" style="width:20rem;height:10rem;left:-20%;top:-150%" data-k="1.2"></div>
+      <svg viewBox="0 0 400 580" role="img" aria-label="Avion vu de dessus qui s'assemble, ouvre sa cabine puis décolle">
+        <defs>
+          <linearGradient id="plBody" x1="0" x2="1"><stop offset="0" stop-color="#B9C9DD"/><stop offset=".35" stop-color="#F6F9FF"/><stop offset=".65" stop-color="#F6F9FF"/><stop offset="1" stop-color="#B9C9DD"/></linearGradient>
+          <linearGradient id="plWing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FB2CC"/><stop offset="1" stop-color="#6F86A7"/></linearGradient>
+        </defs>
+        <g class="part" id="pWingL"><path class="pl-wing" d="M172 232 L26 330 L26 354 L172 306 Z"/></g>
+        <g class="part" id="pWingR"><path class="pl-wing" d="M228 232 L374 330 L374 354 L228 306 Z"/></g>
+        <g class="part" id="pEng"><rect class="pl-eng" x="88" y="262" width="16" height="46" rx="7"/><rect class="pl-eng" x="296" y="262" width="16" height="46" rx="7"/></g>
+        <g class="part" id="pTail"><path class="pl-wing" d="M173 452 L116 500 L116 515 L177 495 Z"/><path class="pl-wing" d="M227 452 L284 500 L284 515 L223 495 Z"/><path class="pl-wing" d="M200 462 L204 552 L196 552 Z"/></g>
+        <g class="part" id="pBody">
+          <path class="pl-body" d="M200 28 C221 28 230 70 230 120 L230 458 C230 498 214 532 200 546 C186 532 170 498 170 458 L170 120 C170 70 179 28 200 28Z"/>
+          <rect class="pl-floor" x="174" y="128" width="52" height="334" rx="10"/>
+          <g id="pSeats"></g>
+        </g>
+        <g class="part" id="pRoof">
+          <path class="pl-roof" d="M200 28 C221 28 230 70 230 120 L230 458 C230 498 214 532 200 546 C186 532 170 498 170 458 L170 120 C170 70 179 28 200 28Z"/>
+          <rect x="198" y="104" width="4" height="350" rx="2" fill="#FF7A1A" opacity=".85"/>
+        </g>
+        <path class="pl-glass" d="M187 74 Q200 62 213 74 L211 83 Q200 76 189 83 Z"/>
+      </svg>
+    </div>
+    <div class="fly-gauges" aria-hidden="true">
+      <div class="gauge"><span>Vitesse</span><b id="gSpd">0<small>km/h</small></b></div>
+      <div class="gauge"><span>Altitude</span><b id="gAlt">0<small>m</small></b></div>
+      <div class="fly-prog"><i></i></div>
+    </div>
+  </div>
+</section>
+
 <section id="vols" class="wrap sec">
   <h2>Nos vols au départ d'Abidjan</h2>
   <p class="lead">Les places libres sont comptées en direct auprès de toutes nos agences. Choisissez un vol, puis votre siège sur le plan de l'avion.</p>
   <div class="row" style="margin-top:1rem"><div class="note" id="note" role="status" style="margin:0"></div><button class="btn g sm" id="reset" type="button" hidden>Voir tous les vols</button></div>
   <div class="board" id="board"></div>
+</section>
+
+<section class="wrap sec" id="pourquoi">
+  <h2>Un réseau d'agences. Un seul plan de cabine.</h2>
+  <p class="lead">Où que vous réserviez, vous voyez la même cabine, au même instant.</p>
+  <div class="why">
+    <div class="card rv"><span class="no">01</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.3 7.2l2.6 8.6M15.7 7.2l-2.6 8.6M8.5 6h7"/></svg><b>Places synchronisées</b><p>Chaque agence interroge les autres avant de confirmer : jamais deux passagers sur le même siège.</p></div>
+    <div class="card rv" style="--d:1"><span class="no">02</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h7a3 3 0 0 1 3 3v6H7z"/><path d="M5 13h14v3H5zM7 16v4M17 16v4"/></svg><b>Le siège que vous voulez</b><p>Hublot, couloir, avant ou arrière : vous choisissez directement sur le plan de l'avion.</p></div>
+    <div class="card rv" style="--d:2"><span class="no">03</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4l2.5 2.5"/></svg><b>Libre de changer d'avis</b><p>Modifiez le passager, changez de siège ou annulez, sans compte, avec votre code de réservation.</p></div>
+    <div class="card rv" style="--d:3"><span class="no">04</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/><path d="M8.5 4.5h7"/></svg><b>Des équipages reposés</b><p>Les plannings des pilotes sont optimisés entre agences : un vol par jour au plus, repos respectés.</p></div>
+  </div>
 </section>
 
 <section class="wrap sec" id="voyage" aria-label="Comment ça marche">
@@ -197,10 +402,40 @@ h1{font-size:clamp(1.9rem,3.9vw,3.3rem);text-wrap:balance}
   <p class="lead">Les réservations faites depuis cet appareil. Vous pouvez modifier leurs informations ou leur siège, les consulter sur le plan et les annuler.</p>
   <div class="note" id="rnote" role="status"></div>
   <div class="res" id="res"></div>
+  <details class="find" id="find">
+    <summary>Retrouver une réservation <span>faite sur un autre appareil ou avant d'avoir vidé le navigateur</span></summary>
+    <form id="ff" novalidate>
+      <div><label for="fFlight">Vol</label><select id="fFlight" required></select></div>
+      <div><label for="fSeat">Place</label><input id="fSeat" placeholder="12C" maxlength="3" autocomplete="off" required></div>
+      <div><label for="fCode">Code de réservation</label><input id="fCode" placeholder="8 caractères" maxlength="8" autocomplete="off" spellcheck="false" required></div>
+      <button class="btn" type="submit">Retrouver</button>
+      <div class="msg" id="fmsg" role="status"></div>
+    </form>
+  </details>
+</section>
+
+<section id="faq" class="wrap sec">
+  <h2>Questions fréquentes</h2>
+  <div class="faq">
+    <details><summary>Faut-il créer un compte pour réserver ?</summary><p>Non. Choisissez un vol, une place, saisissez le nom du passager : c'est réservé. Un code de réservation vous est remis pour gérer la réservation ensuite.</p></details>
+    <details><summary>À quoi sert le code de réservation ?</summary><p>Il prouve que la réservation est la vôtre. Avec le vol et la place, il permet de la modifier, de l'annuler ou de la retrouver sur un autre appareil depuis « Mes réservations ».</p></details>
+    <details><summary>Une place libre peut-elle être prise par une autre agence au même moment ?</summary><p>Les agences se consultent à chaque réservation. Si deux demandes arrivent presque ensemble, la première enregistrée l'emporte et l'autre voyageur est prévenu aussitôt.</p></details>
+    <details><summary>Que se passe-t-il si une agence est injoignable ?</summary><p>La réservation est enregistrée et marquée « à vérifier ». La vérification est refaite automatiquement dès que l'agence répond à nouveau.</p></details>
+    <details><summary>Puis-je changer de siège après avoir réservé ?</summary><p>Oui, depuis « Mes réservations » ou le plan de l'avion : choisissez « Modifier », puis une autre place libre. L'ancienne place n'est libérée qu'une fois la nouvelle confirmée.</p></details>
+  </div>
+</section>
+
+<section class="cta" id="cta">
+  <svg class="cplane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+  <h2>Prêt à décoller ?</h2>
+  <p>Votre destination, votre siège, en quelques secondes.</p>
+  <div class="row"><a class="btn" href="#top">Trouver mon vol</a><a class="btn g" href="/plan.html">Voir le plan de l'avion</a></div>
 </section>
 </main>
 
 <script src="/js/site.js"></script>
+<!-- Avion 3D réaliste (Three.js + modèle A320). Sans WebGL, l'avion dessiné en SVG reste affiché. -->
+<script type="module" src="/js/envol3d.min.js"></script>
 <script>
 const {$, esc, call, mine} = BV;
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
@@ -431,7 +666,102 @@ const Globe = (function(){
   setRoutes(['Paris','Dakar','Casablanca'], true);
   if ('IntersectionObserver' in window) new IntersectionObserver(es => run(es[0].isIntersecting)).observe(cv); else run(true);
   document.addEventListener('visibilitychange', () => run(!document.hidden));
-  return {setRoutes};
+  return {setRoutes, onLand};
+})();
+
+/* ---------- Écran d'ouverture : la carte du monde se dessine, le compteur monte à 100 ---------- */
+(function intro(){
+  if (!root.classList.contains('intro')) return;
+  const end = () => { root.classList.remove('intro'); try{ sessionStorage.setItem('bv_intro', '1'); }catch(e){} };
+  const safety = setTimeout(end, 4500);   // quoi qu'il arrive, le site ne reste pas masqué
+  try{
+    const cv = $('preMap'), ctx = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
+    const W = cv.width = Math.round(cv.clientWidth*dpr), H = cv.height = Math.round(W/2);
+    const pts = [], step = 2.6;
+    for (let la = 80; la >= -58; la -= step) for (let lo = -180; lo < 180; lo += step) if (Globe.onLand(la, lo)) pts.push([(lo + 180)/360*W, (90 - la)/180*H]);
+    const ax = (-4.02 + 180)/360*W, ay = (90 - 5.32)/180*H, r = 1.35*dpr;
+    const css = getComputedStyle(root), dim = css.getPropertyValue('--line').trim(), on = css.getPropertyValue('--free-t').trim();
+    const t0 = performance.now(), D = 1500;
+    (function tick(now){
+      const u = Math.min(1, (now - t0)/D), e = 1 - Math.pow(1 - u, 3), sweep = e*W*1.05;
+      ctx.clearRect(0, 0, W, H);
+      for (const p of pts){ ctx.fillStyle = p[0] < sweep ? on : dim; ctx.fillRect(p[0] - r, p[1] - r, r*2, r*2); }
+      if (ax < sweep){ ctx.beginPath(); ctx.arc(ax, ay, 4*dpr + 10*dpr*((now/700) % 1), 0, Math.PI*2); ctx.strokeStyle = 'rgba(255,122,26,.6)'; ctx.lineWidth = 1.5*dpr; ctx.stroke(); ctx.beginPath(); ctx.arc(ax, ay, 4*dpr, 0, Math.PI*2); ctx.fillStyle = '#FF7A1A'; ctx.fill(); }
+      $('preN').textContent = Math.round(e*100); $('preBar').style.width = (e*100) + '%';
+      if (u < 1) return requestAnimationFrame(tick);
+      setTimeout(() => { $('pre').classList.add('go'); setTimeout(() => { clearTimeout(safety); end(); }, 900); }, 250);
+    })(t0);
+  }catch(e){ clearTimeout(safety); end(); }
+})();
+
+/* ---------- Compteurs : ils montent jusqu'à leur valeur quand ils apparaissent ---------- */
+function countTo(el, n){
+  el.dataset.n = n;
+  if (still || !el.classList.contains('counted')){ if (still) el.textContent = n.toLocaleString('fr-FR'); return; }
+  const from = +(el.dataset.v || 0), t0 = performance.now(), D = 1400;
+  (function tick(now){
+    const u = Math.min(1, (now - t0)/D), v = Math.round(from + (n - from)*(1 - Math.pow(1 - u, 4)));
+    el.textContent = v.toLocaleString('fr-FR'); el.dataset.v = v;
+    if (u < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+const reveal = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  reveal.unobserve(e.target); e.target.classList.add('in');
+  const b = e.target.querySelector('[data-n]');
+  if (b){ b.classList.add('counted'); countTo(b, +b.dataset.n); }
+  if (e.target.id === 'cta') e.target.classList.add('seen');
+}), {rootMargin: '0px 0px -12% 0px'});
+document.querySelectorAll('.rv, #cta').forEach(el => reveal.observe(el));
+
+/* ---------- Envol : l'avion s'assemble, ouvre sa cabine puis décolle au fil du défilement ---------- */
+window.BVFly = window.BVFly || {p: 0};
+const Fly = (function(){
+  const sec = $('envol'), pin = $('flyPin'), caps = [...$('flyCap').children], clouds = [...sec.querySelectorAll('.cloud')];
+  const P = id => $(id), parts = {wl: P('pWingL'), wr: P('pWingR'), en: P('pEng'), tl: P('pTail'), bd: P('pBody'), rf: P('pRoof')};
+  const seg = (p, a, b) => clamp((p - a)/(b - a), 0, 1), ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2;
+  let cap = 0;
+  /* Cabine : 24 rangées de 3 + 3 sièges, colorées avec les places réelles du prochain vol */
+  function cabin(rows, letters, taken){
+    window.BVFly.cabin = {rows, letters, taken: taken || []}; dispatchEvent(new Event('bvcabin'));   // pour la version 3D
+    const g = $('pSeats'), w = 6.4, h = 10, step = 322/rows, set = new Set(taken || []);
+    const xs = [176, 183.4, 190.8, 202.8, 210.2, 217.6];
+    let s = '';
+    for (let i = 0; i < rows; i++) letters.forEach((l, j) => {
+      s += '<rect class="pl-seat' + (set.has((i + 1) + l) ? ' t' : '') + '" x="' + (xs[j] || 176) + '" y="' + (133 + i*step).toFixed(1) + '" width="' + w + '" height="' + h + '" rx="1.6"/>';
+    });
+    g.innerHTML = s;
+  }
+  cabin(24, ['A','B','C','D','E','F'], []);
+  function set(el, tf, op){ el.style.transform = tf; el.style.transformBox = 'view-box'; if (op != null) el.style.opacity = op; }
+  function update(){
+    const r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight;
+    const p = still ? .6 : clamp(-r.top/(span || 1), 0, 1);
+    window.BVFly.p = p;   // lu par la scène 3D (js/envol3d.min.js)
+    /* 1. Assemblage */
+    const b = ease(seg(p, 0, .16)), w = ease(seg(p, .04, .28)), t = ease(seg(p, .08, .26)), e = ease(seg(p, .14, .32));
+    set(parts.bd, 'translateY(' + ((1 - b)*60) + 'px) scale(1,' + (.7 + .3*b) + ')', b);
+    parts.bd.style.transformOrigin = '200px 290px';
+    set(parts.wl, 'translate(' + (-(1 - w)*320) + 'px,' + (-(1 - w)*70) + 'px) rotate(' + (-(1 - w)*18) + 'deg)', w);
+    set(parts.wr, 'translate(' + ((1 - w)*320) + 'px,' + (-(1 - w)*70) + 'px) rotate(' + ((1 - w)*18) + 'deg)', w);
+    parts.wl.style.transformOrigin = '172px 270px'; parts.wr.style.transformOrigin = '228px 270px';
+    set(parts.tl, 'translateY(' + ((1 - t)*260) + 'px)', t);
+    set(parts.en, 'translateY(' + (-(1 - e)*260) + 'px)', e);
+    /* 2. Le toit s'efface : la cabine apparaît */
+    const o = ease(seg(p, .36, .56));
+    set(parts.rf, 'translateY(' + (-o*40) + 'px)', b*Math.max(0, 1 - o*1.8));
+    parts.rf.style.transformOrigin = '200px 290px';
+    /* 3. Roulage puis décollage */
+    const roll = Math.pow(seg(p, .56, .8), 2), tk = ease(seg(p, .66, .98));
+    pin.style.setProperty('--tk', tk.toFixed(4)); pin.style.setProperty('--rw', (roll*2400).toFixed(1)); pin.style.setProperty('--fp', p.toFixed(4));
+    clouds.forEach(c => { c.style.transform = 'translateY(' + (tk*(+c.dataset.k)*95) + 'vh)'; });
+    const spd = p < .56 ? 0 : p < .8 ? 290*seg(p, .56, .8) : 290 + 580*seg(p, .8, 1);
+    $('gSpd').firstChild.nodeValue = Math.round(spd).toLocaleString('fr-FR');
+    $('gAlt').firstChild.nodeValue = (Math.round(tk*11000/10)*10).toLocaleString('fr-FR');
+    const c = still ? 1 : p < .34 ? 0 : p < .64 ? 1 : 2;
+    if (c !== cap){ caps[cap].classList.remove('on'); caps[c].classList.add('on'); cap = c; }
+  }
+  return {update, cabin};
 })();
 
 /* ---------- Vols ---------- */
@@ -440,16 +770,27 @@ async function init(){
     flights = await call('GET', '/api/flights');
     await Promise.all(flights.map(async f => {
       const d = await call('GET', '/api/flights/' + f.id + '/seats');
-      f.total = d.rows * d.letters.length; f.free = f.total - d.taken.length;
+      f.total = d.rows * d.letters.length; f.free = f.total - d.taken.length; f.seats = d;
     }));
   }catch(e){ $('note').textContent = 'Serveur injoignable : ' + e.message; $('live').lastChild.textContent = 'Serveur injoignable.'; return; }
   const cur = $('dest').value;
   $('dest').innerHTML = '<option value="">Toutes les destinations</option>';
   [...new Set(flights.map(dest))].forEach(d => { const o = document.createElement('option'); o.value = d; o.textContent = d; $('dest').appendChild(o); });
   $('dest').value = cur;
+  const fcur = $('fFlight').value;
+  $('fFlight').innerHTML = flights.map(f => '<option value="' + esc(f.id) + '">' + esc(f.id + ' · ' + cities(f).join(' – ') + ' · ' + fmt(f.departure)) + '</option>').join('');
+  if (fcur) $('fFlight').value = fcur;
   Globe.setRoutes([...new Set(flights.map(dest))]);
   const open = flights.filter(f => f.free > 0), seats = open.reduce((s, f) => s + f.free, 0);
   $('live').lastChild.textContent = 'En direct : ' + open.length + ' vol' + (open.length > 1 ? 's' : '') + ' ouvert' + (open.length > 1 ? 's' : '') + ', ' + seats + ' place' + (seats > 1 ? 's' : '') + ' libre' + (seats > 1 ? 's' : '') + '.';
+  countTo($('nOpen'), open.length); countTo($('nSeats'), seats); countTo($('nDest'), new Set(flights.map(dest)).size);
+  /* Prochain départ : sa cabine réelle s'affiche dans la section Envol */
+  const next = [...flights].sort((a, b) => a.departure.localeCompare(b.departure))[0];
+  if (next){
+    countTo($('nCab'), next.total);
+    Fly.cabin(next.seats.rows, next.seats.letters, next.seats.taken);
+    $('flyCabin').textContent = 'Voici la cabine du vol ' + next.id + ' vers ' + dest(next) + ' : ' + next.free + ' places libres en vert, ' + (next.total - next.free) + ' déjà prises en rose, toutes agences confondues.';
+  }
   applyFilter(false);
   renderRes();
   layoutRail();
@@ -493,24 +834,53 @@ function renderRes(){
   $('res').innerHTML = keys.map(k => {
     const [fid, seat] = k.split(':'), f = flights.find(x => x.id === fid);
     return '<div class="rs"><div class="tk-main"><span class="seatbadge">' + esc(seat) + '</span><div><b>' + esc(m[k].name) + '</b><br><small>' +
-      esc(fid) + (f ? ', ' + esc(cities(f).join(' – ')) + ', ' + esc(fmt(f.departure)) : '') + '</small></div></div>' +
+      esc(fid) + (f ? ', ' + esc(cities(f).join(' – ')) + ', ' + esc(fmt(f.departure)) : '') + '</small><br>' +
+      '<span class="code-pill" title="Code de réservation">' + esc(m[k].code) + '<button type="button" data-c="' + esc(m[k].code) + '">Copier</button></span></div></div>' +
       '<div class="tk-stub"><a class="btn g sm" href="/plan.html?flight=' + encodeURIComponent(fid) + '&seat=' + encodeURIComponent(seat) + '">Voir sur le plan</a>' +
       '<a class="btn g sm" href="/plan.html?flight=' + encodeURIComponent(fid) + '&seat=' + encodeURIComponent(seat) + '&edit=1">Modifier</a>' +
       '<button class="btn d sm" type="button" data-k="' + esc(k) + '">Annuler</button></div></div>';
   }).join('');
+  $('res').querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
+    try{ await navigator.clipboard.writeText(b.dataset.c); BV.toast('Code ' + b.dataset.c + ' copié.'); }
+    catch(e){ BV.toast('Copie impossible : notez le code ' + b.dataset.c + '.', 'err'); }
+  });
   $('res').querySelectorAll('[data-k]').forEach(b => b.onclick = async () => {
     const k = b.dataset.k, [fid, seat] = k.split(':'), m2 = mine.get();
-    if (!confirm('Annuler la réservation de la place ' + seat + ' ?')) return;
-    try{
-      await call('DELETE', '/api/flights/' + fid + '/reservations/' + seat, null, {'X-Cancel-Code': m2[k].code});
-      delete m2[k]; mine.set(m2); await init(); $('rnote').textContent = 'Réservation annulée.';
-    }catch(e){ $('rnote').textContent = e.message; }
+    const ok = await BV.ask({title: 'Annuler la place ' + seat + ' ?', text: 'Vol ' + fid + '. La place sera aussitôt libérée pour les autres voyageurs. Cette action est définitive.', ok: 'Annuler la réservation', cancel: 'Garder', danger: true});
+    if (!ok) return;
+    await BV.busy(b, async () => {
+      try{
+        await call('DELETE', '/api/flights/' + fid + '/reservations/' + seat, null, {'X-Cancel-Code': m2[k].code});
+        delete m2[k]; mine.set(m2); await init(); BV.toast('Réservation de la place ' + seat + ' annulée.');
+      }catch(e){
+        if (e.status === 404 || e.status === 403){ delete m2[k]; mine.set(m2); renderRes(); BV.toast('Cette réservation n’existe plus : elle a été retirée de la liste.', 'info'); }
+        else BV.toast(e.message, 'err');
+      }
+    });
   });
   layoutRail();
 }
 
+/* Retrouver une réservation avec vol + place + code : elle rejoint « Mes réservations » sur cet appareil */
+$('ff').onsubmit = e => {
+  e.preventDefault();
+  const btn = $('ff').querySelector('button[type=submit]'), fm = $('fmsg');
+  const fid = $('fFlight').value, seat = $('fSeat').value.trim().toUpperCase(), code = $('fCode').value.trim();
+  const bad = t => { fm.className = 'msg err'; fm.textContent = t; };
+  if (!/^\d{1,2}[A-F]$/.test(seat)){ bad('Place invalide : un numéro de rangée suivi d’une lettre de A à F, par exemple 12C.'); $('fSeat').focus(); return; }
+  if (!code){ bad('Saisissez le code de réservation.'); $('fCode').focus(); return; }
+  BV.busy(btn, async () => {
+    try{
+      const r = await call('GET', '/api/flights/' + encodeURIComponent(fid) + '/reservations/' + seat, null, {'X-Cancel-Code': code});
+      const m = mine.get(); m[fid + ':' + seat] = {code, name: r.name, phone: r.phone || '', email: r.email || ''}; mine.set(m);
+      fm.textContent = ''; $('ff').reset(); $('find').open = false;
+      renderRes(); BV.toast('Réservation de ' + r.name + ' (place ' + seat + ') retrouvée.');
+    }catch(err){ bad(err.status === 404 ? 'Aucune réservation ne correspond à ce vol, cette place et ce code.' : err.message); }
+  });
+};
+
 /* ---------- Défilement : rail d'altitude et avion de la frise (rien ne bouge en parallaxe) ---------- */
-const secs = ['top','vols','voyage','reservations'].map($), rails = [0,1,2,3].map(i => $('r' + i));
+const secs = ['top','envol','vols','pourquoi','voyage','reservations','faq'].map($), rails = secs.map((s, i) => $('r' + i));
 const legs = $('legs'), stps = [...document.querySelectorAll('.stp')], gates = [0, .34, .69];
 let tick = false;
 function layoutRail(){
@@ -527,6 +897,7 @@ function frame(){
   const p = clamp((innerHeight*.85 - legs.getBoundingClientRect().top)/(innerHeight*.55), 0, 1);
   legs.style.setProperty('--p', p.toFixed(4));
   stps.forEach((s, i) => s.classList.toggle('on', p >= gates[i]));
+  Fly.update();
 }
 addEventListener('scroll', () => { if (!tick){ tick = true; requestAnimationFrame(frame); } }, {passive:true});
 addEventListener('resize', () => { layoutRail(); frame(); });

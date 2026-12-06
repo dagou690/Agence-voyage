@@ -20,6 +20,12 @@ h1{font-size:clamp(1.7rem,3.6vw,2.7rem)}
 .sect-note{color:var(--mute);font-size:.92rem;margin:-.4rem 0 1rem}
 td select{min-width:11rem}
 .top{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap}
+.kpis{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+.kpi{border:1px solid var(--line);border-radius:999px;padding:.35rem .9rem;font-size:.92rem;color:var(--mute);background:var(--glass)}
+.kpi b{color:var(--text)}
+.kpi.warn{border-color:var(--mine);color:var(--mine-t)}.kpi.warn b{color:var(--mine-t)}
+tr.unassigned td:first-child{box-shadow:inset 3px 0 0 var(--mine)}
+.when2{white-space:nowrap}
 </style>
 </head>
 <body class="sub">
@@ -53,6 +59,7 @@ td select{min-width:11rem}
 
   <section id="staff" hidden class="panel"><h2>Affectation des pilotes</h2>
     <p class="sect-note">Choisissez un pilote pour chaque vol, puis validez avec « Affecter ». « Retirer » libère le vol.</p>
+    <div class="kpis" id="kpis" aria-live="polite"></div>
     <div class="row" style="margin-bottom:1rem"><button class="btn" id="optimizeSchedule" type="button">Optimiser automatiquement les affectations</button></div>
     <div class="tw"><table><thead><tr><th>Vol</th><th>Départ</th><th>Pilote</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
@@ -71,17 +78,24 @@ td select{min-width:11rem}
 <script>
 const {$, esc, call, session} = BV;
 let role = null, pilots = [];
-const say = (t, bad) => { $('msg').className = 'msg ' + (bad ? 'err' : 'ok'); $('msg').textContent = t || ''; };
+/* Erreur de connexion : sous le formulaire. Résultats des actions : notification visible. */
+const say = (t, bad) => {
+  if (!role){ $('msg').className = 'msg ' + (bad ? 'err' : 'ok'); $('msg').textContent = t || ''; return; }
+  $('msg').textContent = ''; BV.toast(t, bad ? 'err' : '');
+};
+$('day').min = new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 
 function enter(u){
   role = u.role;
   $('login').style.display = 'none'; $('topbar').classList.remove('logged-out'); $('out').hidden = false; $('who').textContent = u.login + ' (' + u.role + ')';
   return show();
 }
-$('loginForm').onsubmit = async e => {
+$('loginForm').onsubmit = e => {
   e.preventDefault();
-  try{ const u = await call('POST', '/api/login', {login: $('u').value.trim(), password: $('pw').value}); session.set(u); say(''); await enter(u); }
-  catch(err){ say(err.message, 1); }
+  BV.busy($('loginForm').querySelector('button[type=submit]'), async () => {
+    try{ const u = await call('POST', '/api/login', {login: $('u').value.trim(), password: $('pw').value}); session.set(u); say(''); await enter(u); }
+    catch(err){ say(err.message, 1); $('pw').select(); }
+  });
 };
 $('eye').onclick = () => { const on = $('pw').type === 'password'; $('pw').type = on ? 'text' : 'password'; $('eye').classList.toggle('on', on); $('eye').setAttribute('aria-label', on ? 'Masquer le mot de passe' : 'Afficher le mot de passe'); };
 $('out').onclick = async () => { try{ await call('POST', '/api/logout'); }catch(e){} session.set(null); location.reload(); };
@@ -97,43 +111,48 @@ async function show(){
 }
 async function staff(){
   const fl = await call('GET', '/api/schedule');
-  $('rows').innerHTML = fl.map(f => '<tr><td><b>' + esc(f.id) + '</b><br><span style="color:var(--mute)">' + esc(f.route) + '</span></td><td>' + esc(f.departure) + '</td><td><select data-f="' + esc(f.id) + '" aria-label="Pilote du vol ' + esc(f.id) + '"><option value="">— aucun —</option>' +
+  const free = fl.filter(f => !f.pilotId).length, used = new Set(fl.filter(f => f.pilotId).map(f => f.pilotId)).size;
+  $('kpis').innerHTML = '<span class="kpi"><b>' + (fl.length - free) + '</b> / ' + fl.length + ' vols affectés</span>' +
+    (free ? '<span class="kpi warn"><b>' + free + '</b> vol' + (free > 1 ? 's' : '') + ' sans pilote</span>' : '') +
+    '<span class="kpi"><b>' + used + '</b> / ' + pilots.length + ' pilotes mobilisés</span>';
+  $('rows').innerHTML = fl.map(f => '<tr' + (f.pilotId ? '' : ' class="unassigned"') + '><td><b>' + esc(f.id) + '</b><br><span style="color:var(--mute)">' + esc(f.route) + '</span></td><td class="when2">' + esc(BV.day(f.departure)) + '</td><td><select data-f="' + esc(f.id) + '" aria-label="Pilote du vol ' + esc(f.id) + '"><option value="">— aucun —</option>' +
     pilots.map(p => '<option value="' + p.id + '"' + (p.id === f.pilotId ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('') + '</select></td><td><div class="row"><button class="btn sm" type="button" data-a="' + esc(f.id) + '">Affecter</button><button class="btn g sm" type="button" data-r="' + esc(f.id) + '">Retirer</button></div></td></tr>').join('');
-  $('rows').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
-    const id = b.dataset.a, v = $('rows').querySelector('select[data-f="' + id + '"]').value; if (!v){ say('Choisissez un pilote.', 1); return; }
+  $('rows').querySelectorAll('[data-a]').forEach(b => b.onclick = () => BV.busy(b, async () => {
+    const id = b.dataset.a, v = $('rows').querySelector('select[data-f="' + id + '"]').value; if (!v){ say('Choisissez un pilote pour le vol ' + id + '.', 1); return; }
     try{ await call('POST', '/api/flights/' + id + '/pilot', {pilotId: +v}); say('Pilote affecté au vol ' + id + '.'); await staff(); }catch(e){ say(e.message, 1); await staff(); }
-  });
-  $('rows').querySelectorAll('[data-r]').forEach(b => b.onclick = async () => {
-    try{ await call('DELETE', '/api/flights/' + b.dataset.r + '/pilot'); say('Affectation retirée.'); await staff(); }catch(e){ say(e.message, 1); }
-  });
+  }));
+  $('rows').querySelectorAll('[data-r]').forEach(b => b.onclick = () => BV.busy(b, async () => {
+    try{ await call('DELETE', '/api/flights/' + b.dataset.r + '/pilot'); say('Affectation du vol ' + b.dataset.r + ' retirée.'); await staff(); }catch(e){ say(e.message, 1); }
+  }));
 }
 $('optimizeSchedule').onclick = async () => {
   const button = $('optimizeSchedule');
-  if (!confirm('Remplacer les affectations actuelles par le meilleur planning possible pour les agences configurées ?')) return;
-  button.disabled = true; say('Optimisation des plannings en cours…');
-  try{
-    const result = await call('POST', '/api/schedule/optimize');
-    say('Optimisation terminée : ' + result.assignedFlights + '/' + result.totalFlights +
-      ' vols affectés, ' + result.pilotsUsed + ' pilotes mobilisés dans ' + result.agencies + ' agence(s).');
-    await staff();
-  }catch(e){ say(e.message, 1); }
-  finally{ button.disabled = false; }
+  const ok = await BV.ask({title: 'Optimiser les affectations ?', text: 'Les affectations actuelles de toutes les agences configurées seront remplacées par le meilleur planning possible : un maximum de vols couverts, la charge répartie entre les pilotes, indisponibilités respectées.', ok: 'Optimiser'});
+  if (!ok) return;
+  await BV.busy(button, async () => {
+    try{
+      const result = await call('POST', '/api/schedule/optimize');
+      say('Optimisation terminée : ' + result.assignedFlights + '/' + result.totalFlights +
+        ' vols affectés, ' + result.pilotsUsed + ' pilotes mobilisés dans ' + result.agencies + ' agence(s).');
+      await staff();
+    }catch(e){ say(e.message, 1); }
+  });
 };
 async function mine(){
   const fl = await call('GET', '/api/schedule');
-  $('mine').innerHTML = fl.length ? fl.map(f => '<tr><td><b>' + esc(f.id) + '</b></td><td>' + esc(f.route) + '</td><td>' + esc(f.departure) + '</td></tr>').join('')
+  $('mine').innerHTML = fl.length ? fl.map(f => '<tr><td><b>' + esc(f.id) + '</b></td><td>' + esc(f.route) + '</td><td class="when2">' + esc(BV.day(f.departure)) + '</td></tr>').join('')
     : '<tr><td colspan="3" style="color:var(--mute)">Aucun vol affecté pour le moment.</td></tr>';
   const d = await call('GET', '/api/unavailabilities');
-  $('days').innerHTML = d.length ? d.map(x => '<span class="chip">' + esc(x) + '<button type="button" aria-label="Retirer ' + esc(x) + '" data-d="' + esc(x) + '">×</button></span>').join('')
+  $('days').innerHTML = d.length ? d.map(x => '<span class="chip">' + esc(BV.day(x)) + '<button type="button" aria-label="Retirer le ' + esc(BV.day(x)) + '" data-d="' + esc(x) + '">×</button></span>').join('')
     : '<span style="color:var(--mute)">Aucune indisponibilité déclarée.</span>';
-  $('days').querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
-    try{ await call('DELETE', '/api/unavailabilities/' + b.dataset.d); await mine(); }catch(e){ say(e.message, 1); }
-  });
+  $('days').querySelectorAll('[data-d]').forEach(b => b.onclick = () => BV.busy(b, async () => {
+    try{ await call('DELETE', '/api/unavailabilities/' + b.dataset.d); say('Indisponibilité du ' + BV.day(b.dataset.d) + ' retirée.'); await mine(); }catch(e){ say(e.message, 1); }
+  }));
 }
-$('addDay').onclick = async () => {
+$('addDay').onclick = () => BV.busy($('addDay'), async () => {
   const v = $('day').value; if (!v){ say('Choisissez une date.', 1); return; }
-  try{ await call('POST', '/api/unavailabilities', {day: v}); say('Indisponibilité enregistrée.'); await mine(); }catch(e){ say(e.message, 1); }
-};
+  try{ await call('POST', '/api/unavailabilities', {day: v}); say('Indisponibilité du ' + BV.day(v) + ' enregistrée.'); $('day').value = ''; await mine(); }catch(e){ say(e.message, 1); }
+});
 
 /* Session déjà ouverte depuis la page Plan : on entre directement */
 const saved = session.get();

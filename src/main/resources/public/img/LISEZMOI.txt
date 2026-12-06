@@ -1,2 +1,4 @@
-Le nouveau design de Baobab Voyages est entièrement dessiné (globe animé, grille, avion en vue de dessus) :
-il n'a plus besoin de photo d'avion. Ce dossier peut rester vide, ou accueillir plus tard votre logo (voir js/site.js, constante LOGO).
+img/3d/a320.glb : modèle 3D de l'Airbus A320 affiché dans la section « Envol » de l'accueil.
+Origine : projet FlightGear, via le dépôt Flightradar24/fr24-3d-models, licence GPL-2.0 (voir img/3d/LICENSE-GPL-2.0.txt).
+Détails et reconstruction de la scène 3D : src/main/frontend/LISEZMOI.md.
+Le logo peut être ajouté ici plus tard (voir js/site.js, constante LOGO).

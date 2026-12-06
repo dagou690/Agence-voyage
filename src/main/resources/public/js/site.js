@@ -72,7 +72,8 @@
     f.innerHTML =
       '<div><b>Baobab Voyages</b>Agence de voyages distribuée, Abidjan.</div>' +
       '<div><b>Réserver</b><a href="/#vols">Vols</a><a href="/plan.html">Plan de l\u2019avion</a><a href="/#reservations">Mes réservations</a></div>' +
-      '<div><b>Équipe</b><a href="/pilotes.html">Espace agence et pilotes</a></div>';
+      '<div><b>Équipe</b><a href="/pilotes.html">Espace agence et pilotes</a></div>' +
+      (onHome ? '<small style="grid-column:1/-1;font-size:.8rem">Modèle 3D de l’A320 : projet FlightGear, via <a style="display:inline;margin:0" href="https://github.com/Flightradar24/fr24-3d-models" rel="noopener">Flightradar24/fr24-3d-models</a>, licence GPL-2.0.</small>' : '');
     document.body.appendChild(f);
   }
 
@@ -114,6 +115,56 @@
       throw Object.assign(new Error((d && d.error) || ('Erreur ' + r.status)), {status: r.status});
     }
     return d;
+  }
+
+  /* ---- Notifications : un message bien visible qui disparaît seul ---- */
+  function toast(text, kind){
+    if (!text) return;
+    let box = document.querySelector('.toasts');
+    if (!box){ box = document.createElement('div'); box.className = 'toasts'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+    const t = document.createElement('div');
+    t.className = 'toast' + (kind === 'err' || kind === true ? ' err' : kind === 'info' ? ' info' : '');
+    t.innerHTML = '<span></span><button type="button" aria-label="Fermer">×</button>';
+    t.firstChild.textContent = text;
+    const close = () => { if (t.classList.contains('out')) return; t.classList.add('out'); setTimeout(() => t.remove(), still ? 0 : 260); };
+    t.lastChild.onclick = close;
+    box.appendChild(t);
+    while (box.children.length > 3) box.firstChild.remove();
+    setTimeout(close, t.classList.contains('err') ? 7000 : 4500);
+  }
+
+  /* ---- Confirmation stylée : renvoie une promesse (true = confirmé) ---- */
+  function ask(o){
+    return new Promise(resolve => {
+      const d = document.createElement('dialog');
+      d.className = 'ask';
+      d.innerHTML = '<h2></h2><p></p><div class="row"><button class="btn g" type="button" data-v="0"></button><button class="btn' + (o.danger ? ' d' : '') + '" type="button" data-v="1"></button></div>';
+      d.querySelector('h2').textContent = o.title || 'Confirmer';
+      d.querySelector('p').textContent = o.text || '';
+      d.querySelector('[data-v="0"]').textContent = o.cancel || 'Retour';
+      d.querySelector('[data-v="1"]').textContent = o.ok || 'Confirmer';
+      let v = false;
+      d.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b){ v = b.dataset.v === '1'; d.close(); } });
+      d.addEventListener('close', () => { d.remove(); resolve(v); });
+      document.body.appendChild(d); d.showModal(); d.querySelector('[data-v="1"]').focus();
+    });
+  }
+
+  /* ---- Bouton occupé : désactivé pendant la requête, pas de double envoi ---- */
+  async function busy(btn, fn){
+    if (!btn || btn.getAttribute('aria-busy') === 'true') return;
+    btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
+    try { return await fn(); }
+    finally { if (btn.isConnected){ btn.removeAttribute('aria-busy'); btn.disabled = false; } }
+  }
+
+  /* ---- Dates lisibles : « 2026-12-10 08:30 » -> « jeu. 10 déc. 2026 · 08:30 » ---- */
+  function day(d){
+    const [a, t] = String(d).split(' ');
+    const dt = new Date(a + 'T12:00:00');
+    if (isNaN(dt)) return String(d);
+    const s = dt.toLocaleDateString('fr-FR', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+    return t ? s + ' · ' + t : s;
   }
 
   /* ---- Titres « décodés » : les lettres se fixent une à une quand le titre apparaît ----
@@ -169,5 +220,5 @@
   addEventListener('resize', () => headerState(window.scrollY || 0));
   decodeHeadings();
 
-  window.BV = {$, esc, call, session, mine, theme, headerState, loadPhotos(){ /* plus de photo : le nouveau design est dessiné */ }};
+  window.BV = {$, esc, call, session, mine, theme, headerState, toast, ask, busy, day, loadPhotos(){ /* plus de photo : le nouveau design est dessiné */ }};
 })();

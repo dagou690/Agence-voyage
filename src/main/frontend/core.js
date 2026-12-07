@@ -62,7 +62,8 @@ void main(){ float k = clamp(normalize(vW - cameraPosition).y * 2.2, 0.0, 1.0); 
 
 export async function createWorld(mount, opts = {}) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const DPR = Math.min(devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.5 : 2);
+  renderer.setPixelRatio(DPR);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -198,7 +199,7 @@ export async function createWorld(mount, opts = {}) {
     });
     [cushion, back].forEach(m => { if (m.instanceColor) m.instanceColor.needsUpdate = true; });
   }
-  function seats(rows, letters, s) { if (rows !== layout.rows || letters.join() !== layout.letters.join()) { layout = { rows, letters }; place(rows, letters); } paint(s || {}); }
+  function seats(rows, letters, s) { if (rows !== layout.rows || letters.join() !== layout.letters.join()) { layout = { rows, letters }; place(rows, letters); renderer.shadowMap.needsUpdate = true; } paint(s || {}); }
   place(24, layout.letters); paint({});
 
   /* Position d'un siège et point de vue d'un passager assis, regard vers son hublot */
@@ -219,10 +220,10 @@ export async function createWorld(mount, opts = {}) {
 
   /* Vue hublot : on masque la carlingue (la scène extérieure reste), le cadre est dessiné en CSS */
   let inside = false;
-  function setInside(on) { if (on === inside) return; inside = on; shell.forEach(m => { m.visible = !on; }); cabin.visible = !on; }
+  function setInside(on) { if (on === inside) return; inside = on; shell.forEach(m => { m.visible = !on; }); cabin.visible = !on; renderer.shadowMap.needsUpdate = true; }
 
   /* Coupe horizontale de la cabine : 0 = fermée, 1 = ouverte au-dessus des dossiers */
-  function setOpen(k) { cut.constant = k > .001 ? MathUtils.lerp(9, 3.0, k) : 1e5; }
+  function setOpen(k) { const c = k > .001 ? MathUtils.lerp(9, 3.0, k) : 1e5; if (c !== cut.constant) { cut.constant = c; renderer.shadowMap.needsUpdate = true; } }
 
   /* Défilement des nuages (vitesse en m/s, le long de l'axe de l'avion) */
   let flow = 0;
@@ -239,9 +240,34 @@ export async function createWorld(mount, opts = {}) {
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   }
   function render() { renderer.render(scene, camera); }
+  /* Mer de nuages, bancs de nuages et ombre portée : masqués tant que l'avion est encore au sol (accueil) */
+  let cruise = true;
+  function setCruise(on) { if (on === cruise) return; cruise = on; deck.visible = planeShadow.visible = on; puffs.forEach(p => { p.visible = on; }); }
+
+  /* Qualité adaptative : sur les PC peu puissants (ou sans accélération graphique),
+     on baisse la résolution puis on fige les ombres pour garder un défilement fluide. */
+  const LEVELS = [DPR, Math.min(DPR, 1.25), 1, .75, .6];
+  let level = 0, acc = 0, frames = 0;
+  function setLevel(l) {
+    level = Math.max(level, Math.min(l, LEVELS.length - 1));
+    renderer.setPixelRatio(LEVELS[level]);
+    if (level >= 2 && renderer.shadowMap.autoUpdate) { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; }
+  }
+  try {
+    const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+    if (/swiftshader|llvmpipe|software|basic render/i.test(name)) setLevel(LEVELS.length - 1);
+  } catch (e) { /* info indisponible : on mesure */ }
+  function adapt(dt) {
+    if (dt <= 0 || dt > .5) return;             // onglet en pause, saut de défilement
+    acc += dt; frames++;
+    if (acc < 1.2) return;
+    const fps = frames / acc; acc = 0; frames = 0;
+    if (fps < 40 && level < LEVELS.length - 1) setLevel(level + 1);
+  }
 
   mount.prepend(cv);
-  return { renderer, scene, camera, cv, ac, cut, seats, paint, seatPos, eyeView, seatAt, setInside, setOpen, tick, look, size, render, get layout() { return layout; } };
+  return { renderer, scene, camera, cv, ac, cut, seats, paint, seatPos, eyeView, seatAt, setInside, setOpen, tick, look, size, render, adapt, setCruise, sun, get layout() { return layout; } };
 }
 
 /* Cadre de hublot dessiné en CSS au-dessus du canevas (paroi de cabine + vitrage) */

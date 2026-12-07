@@ -3,33 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#081A30">
+<meta name="theme-color" content="#07080A">
 <script>try{var t=localStorage.getItem("bv_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}
 /* Écran d'ouverture : une seule fois par session, jamais si l'utilisateur réduit les animations */
 try{if(!sessionStorage.getItem("bv_intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro")}catch(e){}</script>
 <title>Baobab Voyages – Où voulez-vous voyager ?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/css/site.css">
 <style>
 /* ---------- Accueil : globe + recherche ---------- */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding-block:7.5rem 3rem}
 .hero-in{width:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"copy globe" "search search" "foot foot";gap:1.6rem 2rem;align-items:center}
 .hcopy{grid-area:copy}
-h1{font-size:clamp(1.9rem,3.9vw,3.3rem);text-wrap:balance}
-.sub-h1{margin-top:1.3rem;font-size:1.15rem;max-width:30rem;color:var(--mute)}
+h1{font-size:clamp(2.7rem,6.4vw,6rem);letter-spacing:-.06em;line-height:.94;text-wrap:balance}
+.sub-h1{margin-top:1.5rem;font-size:1.15rem;max-width:31rem;color:var(--mute)}
 .globe{grid-area:globe;justify-self:center;width:min(100%,37rem);aspect-ratio:1;position:relative}
 .globe::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 68%);filter:blur(24px)}
 .globe canvas{position:relative;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
 .ghint{position:absolute;left:0;right:0;bottom:-.4rem;text-align:center;font-size:.85rem;color:var(--mute);pointer-events:none;transition:opacity .5s}
 .sbox{grid-area:search;width:100%;max-width:62rem;justify-self:center;display:grid;gap:1.1rem}
-.sbox .stitle{display:flex;align-items:center;justify-content:center;gap:.7rem;text-align:center;font:600 .85rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.sbox .stitle{display:flex;align-items:center;justify-content:center;gap:.7rem;text-align:center;font:500 .74rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
 .sbox .stitle::before,.sbox .stitle::after{content:"";height:1px;width:min(6rem,12vw);background:var(--line-2)}
-.search{display:grid;grid-template-columns:1.6fr 1.1fr 1fr auto;align-items:stretch;background:var(--pop-2);border:1px solid var(--line-2);border-radius:1.7rem;padding:.5rem;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2rem 4rem var(--shadow)}
+.search{display:grid;grid-template-columns:1.6fr 1.1fr 1fr auto;align-items:stretch;background:var(--pop-2);border:1px solid var(--line);border-radius:1.6rem;padding:.45rem;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--hi),0 2rem 4rem var(--shadow)}
 .fld{display:flex;align-items:center;gap:.85rem}
 .fld>div{flex:1;min-width:0}
-.fi{flex:none;width:1.45rem;height:1.45rem;fill:none;stroke:var(--free-t);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fi{flex:none;width:1.3rem;height:1.3rem;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .perks{list-style:none;padding:0;display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem 1.8rem;color:var(--mute);font-size:.92rem}
 .perks li{display:flex;align-items:center;gap:.5rem}
 .perks svg{width:1.05rem;height:1.05rem;fill:none;stroke:var(--free-t);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -39,6 +39,7 @@ h1{font-size:clamp(1.9rem,3.9vw,3.3rem);text-wrap:balance}
 .fld select,.fld input{border:0;border-radius:0;padding:.2rem 0;font-weight:700;background:transparent;box-shadow:none}
 .fld select:focus,.fld input:focus{border:0;box-shadow:none}
 .fld:focus-within{background:var(--glass-2)}
+.fld:focus-within .fi{stroke:var(--orange)}
 .go{margin:.2rem;padding-inline:2.2rem;font-size:1rem}
 .hfoot{grid-area:foot;display:flex;gap:1rem 2rem;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center}
 .quick{display:flex;gap:.6rem;flex-wrap:wrap}
@@ -46,12 +47,18 @@ h1{font-size:clamp(1.9rem,3.9vw,3.3rem);text-wrap:balance}
 .live i{width:.55rem;height:.55rem;border-radius:50%;background:var(--free-t);flex:none;animation:ping 2.2s infinite}
 @keyframes ping{0%{box-shadow:0 0 0 0 rgba(47,224,192,.55)}70%,100%{box-shadow:0 0 0 .6rem rgba(47,224,192,0)}}
 
+/* ---------- En-tête commun à toutes les rubriques : étiquette + titre à gauche, introduction à droite ---------- */
+.sec-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,25rem);gap:1rem 3rem;align-items:end;margin-bottom:2.4rem}
+.sec-h .kick{margin-bottom:1rem}
+.sec-h .lead{margin:0;font-size:1rem}
+
 /* ---------- Vols : tableau des départs ---------- */
-.board{margin-top:2rem;border-top:1px solid var(--line-2)}
-.fl{display:grid;grid-template-columns:5.5rem minmax(0,1.7fr) 1fr minmax(0,1.3fr) auto;gap:1rem 1.6rem;align-items:center;padding:1.35rem .9rem;border-bottom:1px solid var(--line);transition:background .2s}
+.board{margin-top:1rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--hi);overflow:hidden}
+.board .fl:last-child{border-bottom:0}
+.fl{display:grid;grid-template-columns:5.5rem minmax(0,1.7fr) 1fr minmax(0,1.3fr) auto;gap:1rem 1.6rem;align-items:center;padding:1.35rem 1.6rem;border-bottom:1px solid var(--line);transition:background .2s}
 .fl:hover{background:var(--glass)}
-.fl .code{font-family:var(--disp);font-weight:700;font-size:.95rem}
-.rt{display:flex;align-items:center;gap:.9rem;font-weight:700;font-size:1.2rem;min-width:0}
+.fl .code{font:500 .85rem var(--mono);letter-spacing:.06em;color:var(--mute)}
+.rt{display:flex;align-items:center;gap:.9rem;font-weight:600;font-size:1.25rem;letter-spacing:-.03em;min-width:0}
 .rt .path{flex:1;min-width:2.5rem;max-width:8rem;border-top:1px dashed var(--line-2);position:relative;height:0}
 .rt .path svg{position:absolute;left:50%;top:0;width:1.05rem;fill:var(--free);transform:translate(-50%,-50%) rotate(90deg)}
 .stat{display:block;font-size:.88rem;font-weight:600;margin-top:.2rem;color:var(--free-t)}
@@ -70,32 +77,33 @@ h1{font-size:clamp(1.9rem,3.9vw,3.3rem);text-wrap:balance}
 @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 
 /* ---------- Comment ça marche : l'avion avance avec le défilement ---------- */
-.legs{position:relative;margin-top:3.2rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;--p:0}
-.trk{position:absolute;left:1.1rem;right:0;top:1.05rem;height:2px;background:var(--line-2)}
-.trk i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*100%);background:var(--free-t);box-shadow:0 0 .9rem var(--glow)}
-.trk svg{position:absolute;top:50%;left:calc(var(--p)*100%);width:1.8rem;fill:var(--text);transform:translate(-50%,-50%) rotate(90deg);filter:drop-shadow(0 0 .6rem rgba(47,224,192,.9))}
-.stp{position:relative;padding-top:3.7rem;opacity:.5;transition:opacity .45s}
-.stp.on{opacity:1}
-.stp .n{position:absolute;top:0;left:0;width:2.2rem;height:2.2rem;border-radius:50%;border:1px solid var(--line-2);background:var(--abyss);display:grid;place-items:center;font:700 .85rem var(--disp);color:var(--mute);transition:background .35s,color .35s,border-color .35s,box-shadow .35s}
-.stp.on .n{background:var(--free);border-color:var(--free);color:var(--ink);box-shadow:0 0 1.3rem rgba(47,224,192,.55)}
-.stp b{display:block;font-family:var(--disp);font-weight:600;font-size:1.05rem;margin-bottom:.6rem;letter-spacing:-.02em}
-.stp p{color:var(--mute);max-width:21rem}
-.how-cta{margin-top:3rem}
+.legs{position:relative;padding-top:2.6rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;--p:0}
+.trk{position:absolute;left:0;right:0;top:.9rem;height:2px;background:var(--line);border-radius:2px}
+.trk i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*100%);background:var(--free-t);box-shadow:0 0 .9rem var(--glow);border-radius:2px}
+.trk svg{position:absolute;top:50%;left:calc(var(--p)*100%);width:1.6rem;fill:var(--text);transform:translate(-50%,-50%) rotate(90deg);filter:drop-shadow(0 0 .6rem var(--free))}
+.stp{padding:1.6rem 1.7rem 1.8rem;min-height:13rem;display:flex;flex-direction:column;opacity:.55;transition:opacity .45s,border-color .45s}
+.stp.on{opacity:1;border-color:var(--line-2)}
+.stp .n{width:2.4rem;height:2.4rem;border-radius:.8rem;border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center;font:500 .8rem var(--mono);color:var(--mute);margin-bottom:auto;transition:background .35s,color .35s,border-color .35s,box-shadow .35s}
+.stp.on .n{background:var(--free);border-color:transparent;color:var(--ink);box-shadow:0 0 1.3rem var(--glow)}
+.stp b{display:block;margin-top:2rem;font:600 1.35rem/1.15 var(--disp);letter-spacing:-.04em;margin-bottom:.5rem}
+.stp p{color:var(--mute);font-size:.95rem;max-width:22rem}
+.how-cta{margin-top:1.6rem}
 
 /* ---------- Réservations : cartes d'embarquement ---------- */
-.res{margin-top:2rem;display:grid;gap:1rem}
-.rs{--stub:15.5rem;display:grid;grid-template-columns:minmax(0,1fr) var(--stub);background:var(--glass);border:1px solid var(--line);border-radius:1.25rem;
+.res{display:grid;gap:1rem}
+.res:empty{display:none}
+.rs{--stub:15.5rem;display:grid;grid-template-columns:minmax(0,1fr) var(--stub);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
   -webkit-mask-image:radial-gradient(circle at calc(100% - var(--stub)) 0,transparent .65rem,#000 .67rem),radial-gradient(circle at calc(100% - var(--stub)) 100%,transparent .65rem,#000 .67rem);
   -webkit-mask-composite:source-in;
   mask-image:radial-gradient(circle at calc(100% - var(--stub)) 0,transparent .65rem,#000 .67rem),radial-gradient(circle at calc(100% - var(--stub)) 100%,transparent .65rem,#000 .67rem);
   mask-composite:intersect}
 .tk-main{display:flex;gap:1.1rem;align-items:center;padding:1.2rem 1.4rem;min-width:0}
 .tk-stub{border-left:2px dashed var(--line-2);padding:1.2rem 1.2rem;display:flex;flex-direction:column;gap:.55rem;justify-content:center}
-.seatbadge{display:inline-grid;place-items:center;min-width:3.5rem;height:3.5rem;border-radius:1rem;background:var(--mine);color:var(--ink);font:700 1rem var(--disp);flex:none}
+.seatbadge{display:inline-grid;place-items:center;min-width:3.5rem;height:3.5rem;border-radius:1rem;background:var(--mine);color:var(--ink);font:600 1.05rem var(--disp);letter-spacing:-.03em;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
 .rs small{color:var(--mute);font-size:.92rem}
 .rs .code-pill{margin-top:.5rem}
 /* Retrouver une réservation faite sur un autre appareil */
-.find{margin-top:1.6rem;border:1px dashed var(--line-2);border-radius:1.25rem;padding:1.2rem 1.4rem}
+.find{margin-top:1rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--hi);padding:1.2rem 1.5rem}
 .find summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:.6rem}
 .find summary::-webkit-details-marker{display:none}
 .find summary::before{content:"+";display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;border:1px solid var(--line-2);font-weight:600;transition:transform .2s}
@@ -133,20 +141,22 @@ html.intro body{overflow:hidden}
 .pre-bar i{display:block;height:100%;width:0;background:var(--orange)}
 
 /* ---------- Chiffres en direct ---------- */
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line-2)}
-.num{padding:2.2rem 1.4rem;border-right:1px solid var(--line)}
-.num:last-child{border-right:0}
-.num b{display:block;font:700 clamp(2.2rem,5vw,3.8rem)/1 var(--disp);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.nums{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:1rem}
+.num{padding:1.6rem 1.6rem 1.5rem;min-height:11rem;display:flex;flex-direction:column;justify-content:space-between}
+.num:first-child{background:radial-gradient(26rem 16rem at 100% 0,var(--glow-o),transparent 70%),var(--surface)}
+.num:first-child b{color:var(--orange)}
+.num b{display:block;font:600 clamp(2.6rem,5.4vw,4.4rem)/1 var(--disp);letter-spacing:-.065em;font-variant-numeric:tabular-nums}
 .num b small{font-size:.45em;color:var(--free-t);margin-left:.15em;letter-spacing:0}
-.num span{display:block;margin-top:.7rem;color:var(--mute);font-size:.95rem}
+.num span{display:block;margin-top:1.2rem;color:var(--mute);font-size:.92rem}
+.num em{font:500 .7rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-style:normal}
 
 /* ---------- Envol : section épinglée, l'avion s'assemble puis décolle au défilement ---------- */
-.fly{position:relative;height:340vh}
+.fly{position:relative;height:440vh}
 .fly-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:2rem;padding-inline:var(--pad)}
 .fly-cap{position:relative;min-height:16rem}
 .fly-cap article{position:absolute;inset:auto 0 auto 0;top:50%;transform:translateY(calc(-50% + 1.5rem));opacity:0;transition:opacity .45s,transform .6s var(--ease);pointer-events:none}
 .fly-cap article.on{opacity:1;transform:translateY(-50%);pointer-events:auto}
-.fly-cap .k{font:600 .8rem var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--free-t)}
+.fly-cap .k{font:500 .74rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--free-t)}
 .fly-cap h2{margin-top:.8rem;font-size:clamp(1.8rem,3.6vw,3rem)}
 .fly-cap p{margin-top:1rem;color:var(--mute);max-width:24rem}
 .fly-stage{position:relative;height:min(82vh,46rem);display:grid;place-items:center}
@@ -167,48 +177,65 @@ html.intro body{overflow:hidden}
 .cloud{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(234,242,255,.5),rgba(234,242,255,0));filter:blur(6px);pointer-events:none;opacity:var(--tk,0)}
 :root[data-theme="light"] .cloud{background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0))}
 .fly-gauges{display:grid;gap:1.6rem;justify-items:end;text-align:right}
-.gauge span{display:block;color:var(--mute);font:600 .8rem var(--body);letter-spacing:.14em;text-transform:uppercase}
-.gauge b{display:block;font:700 clamp(2rem,4.4vw,3.4rem)/1.05 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.gauge span{display:block;color:var(--mute);font:500 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.gauge b{display:block;font:600 clamp(2rem,4.4vw,3.4rem)/1.05 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.06em}
 .gauge b small{font-size:.38em;color:var(--mute);letter-spacing:0;margin-left:.2em}
 .fly-prog{width:10rem;height:2px;background:var(--line-2)}
 .fly-prog i{display:block;height:100%;width:calc(var(--fp,0)*100%);background:var(--orange)}
 
 /* Version 3D : le canevas occupe toute la section, textes au-dessus */
 .fly-pin .gl3d{pointer-events:none;animation:glIn .9s ease both}
+/* La scène 3D est découpée en grande tuile arrondie, comme les autres rubriques */
+.fly3d .gl3d,.fly3d .hublot,.fly3d .cloudfx{clip-path:inset(5.2rem var(--pad) 1rem round 2rem)}
+/* Traversée de la couche de nuages entre le décollage et la croisière */
+.cloudfx{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,#fff 30%,#eef3fa 70%,#dfe8f3)}
+.fly3d{padding-block:6rem 1.8rem}
+.fly3d .fly-cap{margin-left:1.4rem}.fly3d .fly-gauges{margin-right:1.4rem}
 @keyframes glIn{from{opacity:0}}
 .fly-cap,.fly-gauges{position:relative;z-index:3}
 .fly3d .fly-stage>svg,.fly3d .runway,.fly3d .cloud{display:none}
 /* Sur la scène de jour (nuages clairs), textes posés sur des cartes vitrées sombres */
-.fly3d .fly-cap article{background:rgba(6,20,38,.62);border:1px solid rgba(255,255,255,.14);border-radius:1.4rem;padding:1.5rem 1.6rem;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#EAF2FF;max-width:26rem}
-.fly3d .fly-cap p{color:#B9C8DE}
-.fly3d .fly-gauges{background:rgba(6,20,38,.55);border:1px solid rgba(255,255,255,.14);border-radius:1.4rem;padding:1.2rem 1.4rem;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#EAF2FF;justify-self:end}
-.fly3d .gauge span,.fly3d .gauge b small{color:#9FB3CF}
+.fly3d .fly-cap article{background:rgba(9,10,12,.58);border:1px solid rgba(255,255,255,.12);border-radius:1.5rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);padding:1.5rem 1.6rem;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#F5F6F8;max-width:26rem}
+.fly3d .fly-cap p{color:#B4B8C0}
+.fly3d .fly-gauges{background:rgba(9,10,12,.55);border:1px solid rgba(255,255,255,.12);border-radius:1.5rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);padding:1.2rem 1.4rem;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#F5F6F8;justify-self:end}
+.fly3d .gauge span,.fly3d .gauge b small{color:#9EA3AC}
 
 /* ---------- Pourquoi Baobab : cartes ---------- */
-.why{margin-top:2.6rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
-.card{position:relative;padding:1.6rem 1.4rem 1.8rem;border:1px solid var(--line);border-radius:var(--r);background:var(--glass);overflow:hidden;transition:transform .35s var(--ease),border-color .3s}
-.card::after{content:"";position:absolute;inset:auto -30% -60% auto;width:14rem;height:14rem;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);opacity:0;transition:opacity .4s}
-.card:hover{transform:translateY(-.4rem);border-color:var(--line-2)}
-.card:hover::after{opacity:1}
-.card .no{font:700 .8rem var(--disp);color:var(--mute)}
-.card svg{display:block;width:2.4rem;height:2.4rem;margin:1.6rem 0 1.2rem;fill:none;stroke:var(--free-t);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.card b{display:block;font:600 1.05rem var(--disp);letter-spacing:-.02em}
-.card p{margin-top:.6rem;color:var(--mute);font-size:.95rem}
+.why{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(15rem,auto);gap:1rem}
+.card{padding:1.7rem 1.7rem 1.8rem;display:flex;flex-direction:column;transition:transform .35s var(--ease),border-color .3s}
+.card:nth-child(1),.card:nth-child(4){grid-column:span 4}
+.card:nth-child(2),.card:nth-child(3){grid-column:span 2}
+.card:hover{transform:translateY(-.25rem);border-color:var(--line-2)}
+.card .no{font:500 .72rem var(--mono);letter-spacing:.14em;color:var(--mute)}
+.card svg{display:block;width:2.2rem;height:2.2rem;margin:1.4rem 0 auto;fill:none;stroke:var(--free-t);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.card b{display:block;margin-top:2rem;font:600 1.35rem/1.15 var(--disp);letter-spacing:-.04em}
+.card:nth-child(1) b,.card:nth-child(4) b{font-size:clamp(1.5rem,2.4vw,2rem);max-width:22rem}
+.card p{margin-top:.6rem;color:var(--mute);font-size:.95rem;max-width:30rem}
+/* Décor des grandes tuiles : mini-cabine en points, semaine des équipages */
+.card .mini{position:absolute;right:-1rem;top:1.2rem;width:min(46%,19rem);height:calc(100% - 2.4rem);z-index:-1;opacity:.5;
+  background:radial-gradient(circle,var(--taken) 32%,transparent 36%) .55rem .55rem/2.2rem 1.1rem,radial-gradient(circle,var(--free) 32%,transparent 36%) 0 0/1.1rem 1.1rem;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 45%),linear-gradient(transparent,#000 20%,#000 80%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 45%),linear-gradient(transparent,#000 20%,#000 80%,transparent);mask-composite:intersect}
+.card:nth-child(1)>*:not(.mini){max-width:58%}
+.week{display:flex;gap:.4rem;margin-top:1.4rem;flex-wrap:wrap}
+.week i{font:500 .72rem var(--mono);font-style:normal;width:2.4rem;height:2.4rem;border-radius:.7rem;display:grid;place-items:center;border:1px solid var(--line);color:var(--mute);background:var(--surface-2)}
+.week i.on{background:var(--free);border-color:transparent;color:var(--ink)}
 
 /* ---------- FAQ ---------- */
-.faq{margin-top:2.2rem;border-top:1px solid var(--line-2);max-width:56rem}
-.faq details{border-bottom:1px solid var(--line)}
-.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.3rem .2rem;font-weight:700;font-size:1.08rem}
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;align-items:start}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:1.1rem;padding:0 1.3rem;box-shadow:var(--hi);transition:border-color .2s}
+.faq details[open]{border-color:var(--line-2)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.15rem 0;font-weight:500;font-size:1.04rem;letter-spacing:-.01em}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;border:1px solid var(--line-2);font-weight:500;transition:transform .3s var(--ease),background .2s}
+.faq summary::after{content:"+";flex:none;display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;border:1px solid var(--line);color:var(--mute);font-weight:500;transition:transform .3s var(--ease),background .2s}
 .faq details[open] summary::after{transform:rotate(45deg);background:var(--glass-2)}
-.faq summary:hover{color:var(--free-t)}
-.faq p{color:var(--mute);padding:0 .2rem 1.4rem;max-width:44rem}
+.faq summary:hover{color:var(--text)}
+.faq p{color:var(--mute);padding:0 0 1.3rem;max-width:44rem}
 
 /* ---------- Appel final ---------- */
-.cta{position:relative;overflow:hidden;margin:0 var(--pad) 1rem;border-radius:2rem;border:1px solid var(--line-2);padding:clamp(3rem,9vw,7rem) clamp(1.4rem,5vw,4rem);text-align:center;
-  background:radial-gradient(60% 80% at 50% 120%,rgba(255,122,26,.25),transparent 70%),linear-gradient(180deg,var(--glass),transparent)}
-.cta h2{font-size:clamp(2.2rem,6.5vw,5.2rem);letter-spacing:-.045em}
+.cta{position:relative;overflow:hidden;margin:0 auto 1rem;width:calc(min(88rem,100%) - 2*var(--pad));border-radius:2rem;border:1px solid var(--line);box-shadow:var(--hi);padding:clamp(3.5rem,10vw,8rem) clamp(1.4rem,5vw,4rem);text-align:center;
+  background:radial-gradient(55% 75% at 50% 125%,rgba(255,106,31,.38),transparent 70%),radial-gradient(var(--gridline) 1px,transparent 1.2px) 0 0/1.4rem 1.4rem,var(--surface)}
+.cta h2{font-size:clamp(2.8rem,8.5vw,7.5rem);letter-spacing:-.065em;line-height:.92}
 .cta p{margin:1.2rem auto 0;color:var(--mute);max-width:32rem}
 .cta .row{justify-content:center;margin-top:2rem}
 .cta .cplane{position:absolute;width:3rem;fill:var(--text);opacity:.85;left:-4rem;top:28%;transform:rotate(90deg)}
@@ -221,18 +248,21 @@ html.intro body{overflow:hidden}
   html.js .rv.in{opacity:1;transform:none}
 }
 
-/* Animations réduites : pas d'épinglage, l'avion est montré assemblé, cabine ouverte */
-@media (prefers-reduced-motion:reduce){
-  .fly{height:auto}
-  .fly-pin{position:relative;height:auto;min-height:100vh;padding-block:5rem}
-}
 @media (max-width:1100px){
   .why{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"code go" "rt rt" "when seats";gap:.9rem 1.2rem;padding:1.2rem}
+  .fl>:nth-child(1){grid-area:code}.fl>:nth-child(2){grid-area:rt}.fl>:nth-child(3){grid-area:when}.fl>:nth-child(4){grid-area:seats}.fl>:nth-child(5){grid-area:go;justify-self:end;align-self:center;white-space:nowrap;padding:.55rem 1.05rem;font-size:.88rem}
+  .rt{font-size:1.1rem}.rt .path{max-width:none}
+  .card:nth-child(n){grid-column:span 1}
+  .card:nth-child(1),.card:nth-child(4){grid-column:1/-1}
+  .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:900px){
-  .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .num:nth-child(2){border-right:0}.num:nth-child(-n+2){border-bottom:1px solid var(--line)}
-  .fly{height:300vh}
+  .num{min-height:8.5rem;padding:1.2rem}
+  .faq{grid-template-columns:1fr}
+  .sec-h{grid-template-columns:1fr;margin-bottom:1.8rem}
+  .card:nth-child(1)>*:not(.mini){max-width:none}.card .mini{opacity:.25}
+  .fly{height:400vh}
   .fly-pin{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;padding-block:5.5rem 1.2rem;gap:.6rem}
   .fly-cap{min-height:8.5rem}
   .fly-cap h2{font-size:1.5rem;margin-top:.4rem}.fly-cap p{margin-top:.5rem;font-size:.95rem}
@@ -242,7 +272,16 @@ html.intro body{overflow:hidden}
   .fly-stage{height:auto;min-height:0;align-self:stretch}
   .fly-gauges{grid-auto-flow:column;justify-content:space-between;justify-items:start;text-align:left}
   .fly-prog{display:none}
+  .fly3d .gl3d,.fly3d .hublot,.fly3d .cloudfx{clip-path:inset(4.7rem .6rem .6rem round 1.5rem)}
+  .fly3d .fly-cap,.fly3d .fly-gauges{margin:0}
+}
+@media (max-width:600px){
+  .find summary{flex-wrap:wrap}.find summary span{flex-basis:100%;padding-left:2.2rem}
+  .perks{flex-direction:column;align-items:flex-start;gap:.5rem;padding-inline:.3rem}
+  .hfoot{justify-content:flex-start;text-align:left}
   .why{grid-template-columns:1fr}
+  .card:nth-child(n){grid-column:auto}
+  .why{grid-auto-rows:auto}.card{min-height:0}
 }
 @media (max-width:900px){
   .hero{padding-top:6.5rem}
@@ -255,12 +294,11 @@ html.intro body{overflow:hidden}
   .fld:nth-child(2){border-right:1px solid var(--line)}
   .fld:nth-child(3){border-bottom:1px solid var(--line)}
   .go{grid-column:1/-1;padding:.95rem}
-  .fl{grid-template-columns:1fr auto}.fl>:nth-child(2),.fl>:nth-child(3),.fl>:nth-child(4){grid-column:1/-1}
-  .legs{grid-template-columns:1fr;gap:2.2rem}
-  .trk{left:calc(1.1rem - 1px);right:auto;top:1.1rem;bottom:1rem;width:2px;height:auto}
+  .legs{grid-template-columns:1fr;padding:0 0 0 2rem}
+  .trk{left:.45rem;right:auto;top:0;bottom:0;width:2px;height:auto}
   .trk i{right:0;bottom:auto;width:auto;height:calc(var(--p)*100%)}
   .trk svg{left:50%;top:calc(var(--p)*100%);transform:translate(-50%,-50%) rotate(180deg)}
-  .stp{padding-top:0;padding-left:3.6rem;min-height:2.4rem}
+  .stp{min-height:0;padding:1.3rem 1.3rem 1.4rem}.stp b{margin-top:1.2rem;font-size:1.2rem}
   .rs{grid-template-columns:1fr;-webkit-mask-image:none;mask-image:none}
   .tk-stub{border-left:0;border-top:2px dashed var(--line-2);flex-direction:row;flex-wrap:wrap}
 }
@@ -291,7 +329,8 @@ html.intro body{overflow:hidden}
 <section class="hero" id="top">
   <div class="wrap hero-in">
     <div class="hcopy">
-      <h1>Où voulez-vous voyager ?</h1>
+      <span class="kick"><b>En direct</b> · Vols au départ d'Abidjan</span>
+      <h1 class="grad">Où voulez-vous voyager ?</h1>
       <p class="sub-h1">Vols au départ d'Abidjan. Choisissez votre destination, puis votre siège sur le plan de l'avion.</p>
     </div>
     <div class="globe"><canvas id="globe" role="img" aria-label="Globe animé : un avion suit les routes au départ d'Abidjan. Glissez pour le faire tourner."></canvas><span class="ghint" id="ghint">Glissez pour faire tourner le globe · continents et villes</span></div>
@@ -324,19 +363,20 @@ html.intro body{overflow:hidden}
 
 <section class="wrap" aria-label="Baobab Voyages en chiffres">
   <div class="nums">
-    <div class="num rv"><b data-n="0" id="nOpen">0</b><span>vols ouverts à la réservation</span></div>
-    <div class="num rv" style="--d:1"><b data-n="0" id="nSeats">0</b><span>places libres en ce moment</span></div>
-    <div class="num rv" style="--d:2"><b data-n="0" id="nDest">0</b><span>destinations au départ d'Abidjan</span></div>
-    <div class="num rv" style="--d:3"><b data-n="0" id="nCab">0</b><span>sièges par appareil, tous visibles sur le plan</span></div>
+    <div class="num tile rv"><em>01 · Vols</em><b data-n="0" id="nOpen">0</b><span>vols ouverts à la réservation</span></div>
+    <div class="num tile rv" style="--d:1"><em>02 · Places</em><b data-n="0" id="nSeats">0</b><span>places libres en ce moment</span></div>
+    <div class="num tile rv" style="--d:2"><em>03 · Destinations</em><b data-n="0" id="nDest">0</b><span>destinations au départ d'Abidjan</span></div>
+    <div class="num tile rv" style="--d:3"><em>04 · Cabine</em><b data-n="0" id="nCab">0</b><span>sièges par appareil, tous visibles sur le plan</span></div>
   </div>
 </section>
 
-<section class="fly" id="envol" aria-label="Au-dessus des nuages, la cabine, puis la vue depuis un siège">
+<section class="fly" id="envol" aria-label="Le décollage, la croisière au-dessus des nuages, la cabine, puis la vue depuis un siège">
   <div class="fly-pin" id="flyPin">
     <div class="fly-cap" id="flyCap">
-      <article class="on"><span class="k">01 · Croisière</span><h2>Au-dessus des nuages.</h2><p>Onze mille mètres plus haut, la cabine vous attend. Faites défiler pour y entrer.</p></article>
-      <article><span class="k">02 · Cabine</span><h2>Trois zones, une seule cabine.</h2><p id="flyCabin">En vert les places libres, en rose les places prises, toutes agences confondues.</p></article>
-      <article><span class="k">03 · Votre hublot</span><h2 id="flyDiveT">La vue depuis votre siège.</h2><p id="flyDiveP">Choisissez une place côté hublot et profitez de la vue.</p><div class="row" style="margin-top:1.4rem"><a class="btn" id="flyDiveA" href="/plan.html">Réserver ce siège</a><a class="btn g" href="#vols">Tous les vols</a></div></article>
+      <article class="on"><span class="k">01 · Décollage</span><h2>Piste 21, Abidjan.</h2><p>Pleine poussée, rotation, et l'A320 quitte le sol. Faites défiler pour monter avec lui.</p></article>
+      <article><span class="k">02 · Croisière</span><h2>Au-dessus des nuages.</h2><p>Onze mille mètres plus haut, la cabine vous attend. Faites défiler pour y entrer.</p></article>
+      <article><span class="k">03 · Cabine</span><h2>Trois zones, une seule cabine.</h2><p id="flyCabin">En vert les places libres, en rose les places prises, toutes agences confondues.</p></article>
+      <article><span class="k">04 · Votre hublot</span><h2 id="flyDiveT">La vue depuis votre siège.</h2><p id="flyDiveP">Choisissez une place côté hublot et profitez de la vue.</p><div class="row" style="margin-top:1.4rem"><a class="btn" id="flyDiveA" href="/plan.html">Réserver ce siège</a><a class="btn g" href="#vols">Tous les vols</a></div></article>
     </div>
     <div class="fly-stage">
       <div class="runway" aria-hidden="true"></div>
@@ -376,38 +416,35 @@ html.intro body{overflow:hidden}
 </section>
 
 <section id="vols" class="wrap sec">
-  <h2>Nos vols au départ d'Abidjan</h2>
-  <p class="lead">Les places libres sont comptées en direct auprès de toutes nos agences. Choisissez un vol, puis votre siège sur le plan de l'avion.</p>
-  <div class="row" style="margin-top:1rem"><div class="note" id="note" role="status" style="margin:0"></div><button class="btn g sm" id="reset" type="button" hidden>Voir tous les vols</button></div>
+  <div class="sec-h"><div><span class="kick"><b>02</b> — Vols</span><h2>Nos vols au départ d'Abidjan</h2></div><p class="lead">Les places libres sont comptées en direct auprès de toutes nos agences. Choisissez un vol, puis votre siège sur le plan de l'avion.</p></div>
+  <div class="row"><div class="note" id="note" role="status" style="margin:0"></div><button class="btn g sm" id="reset" type="button" hidden>Voir tous les vols</button></div>
   <div class="board" id="board"></div>
 </section>
 
 <section class="wrap sec" id="pourquoi">
-  <h2>Un réseau d'agences. Un seul plan de cabine.</h2>
-  <p class="lead">Où que vous réserviez, vous voyez la même cabine, au même instant.</p>
+  <div class="sec-h"><div><span class="kick"><b>03</b> — Pourquoi Baobab</span><h2>Un réseau d'agences. Un seul plan de cabine.</h2></div><p class="lead">Où que vous réserviez, vous voyez la même cabine, au même instant.</p></div>
   <div class="why">
-    <div class="card rv"><span class="no">01</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.3 7.2l2.6 8.6M15.7 7.2l-2.6 8.6M8.5 6h7"/></svg><b>Places synchronisées</b><p>Chaque agence interroge les autres avant de confirmer : jamais deux passagers sur le même siège.</p></div>
-    <div class="card rv" style="--d:1"><span class="no">02</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h7a3 3 0 0 1 3 3v6H7z"/><path d="M5 13h14v3H5zM7 16v4M17 16v4"/></svg><b>Le siège que vous voulez</b><p>Hublot, couloir, avant ou arrière : vous choisissez directement sur le plan de l'avion.</p></div>
-    <div class="card rv" style="--d:2"><span class="no">03</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4l2.5 2.5"/></svg><b>Libre de changer d'avis</b><p>Modifiez le passager, changez de siège ou annulez, sans compte, avec votre code de réservation.</p></div>
-    <div class="card rv" style="--d:3"><span class="no">04</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/><path d="M8.5 4.5h7"/></svg><b>Des équipages reposés</b><p>Les plannings des pilotes sont optimisés entre agences : un vol par jour au plus, repos respectés.</p></div>
+    <div class="card tile rv"><i class="mini" aria-hidden="true"></i><span class="no">01</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.3 7.2l2.6 8.6M15.7 7.2l-2.6 8.6M8.5 6h7"/></svg><b>Places synchronisées</b><p>Chaque agence interroge les autres avant de confirmer : jamais deux passagers sur le même siège.</p></div>
+    <div class="card tile rv" style="--d:1"><span class="no">02</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h7a3 3 0 0 1 3 3v6H7z"/><path d="M5 13h14v3H5zM7 16v4M17 16v4"/></svg><b>Le siège que vous voulez</b><p>Hublot, couloir, avant ou arrière : vous choisissez directement sur le plan de l'avion.</p></div>
+    <div class="card tile rv" style="--d:2"><span class="no">03</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4l2.5 2.5"/></svg><b>Libre de changer d'avis</b><p>Modifiez le passager, changez de siège ou annulez, sans compte, avec votre code de réservation.</p></div>
+    <div class="card tile rv" style="--d:3"><span class="no">04</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/><path d="M8.5 4.5h7"/></svg><b>Des équipages reposés</b><p>Les plannings des pilotes sont optimisés entre agences : un vol par jour au plus, repos respectés.</p><div class="week" aria-hidden="true"><i class="on">L</i><i>M</i><i class="on">M</i><i>J</i><i class="on">V</i><i>S</i><i>D</i></div></div>
   </div>
 </section>
 
 <section class="wrap sec" id="voyage" aria-label="Comment ça marche">
-  <h2>Trois étapes, et vous décollez.</h2>
+  <div class="sec-h"><div><span class="kick"><b>04</b> — Comment ça marche</span><h2>Trois étapes, et vous décollez.</h2></div><p class="lead">De la recherche du vol à l'embarquement, tout se fait ici, sans compte.</p></div>
   <div class="legs" id="legs">
     <div class="trk" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
-    <div class="stp on"><span class="n">1</span><b>Choisissez votre vol</b><p>Filtrez par destination et par date, avec le nombre de places libres.</p></div>
-    <div class="stp"><span class="n">2</span><b>Choisissez votre place</b><p>Le plan de l'avion montre en direct les sièges libres et occupés.</p></div>
-    <div class="stp"><span class="n">3</span><b>Embarquez</b><p>Gardez votre réservation et annulez-la ici si vos plans changent.</p></div>
+    <div class="stp tile on"><span class="n">01</span><b>Choisissez votre vol</b><p>Filtrez par destination et par date, avec le nombre de places libres.</p></div>
+    <div class="stp tile"><span class="n">02</span><b>Choisissez votre place</b><p>Le plan de l'avion montre en direct les sièges libres et occupés.</p></div>
+    <div class="stp tile"><span class="n">03</span><b>Embarquez</b><p>Gardez votre réservation et annulez-la ici si vos plans changent.</p></div>
   </div>
   <div class="how-cta"><a class="btn" href="#vols">Choisir mon vol</a></div>
 </section>
 
 <section id="reservations" class="wrap sec">
-  <h2>Mes réservations</h2>
-  <p class="lead">Les réservations faites depuis cet appareil. Vous pouvez modifier leurs informations ou leur siège, les consulter sur le plan et les annuler.</p>
-  <div class="note" id="rnote" role="status"></div>
+  <div class="sec-h"><div><span class="kick"><b>05</b> — Mes réservations</span><h2>Mes réservations</h2></div><p class="lead">Les réservations faites depuis cet appareil : modifiez-les, retrouvez votre siège sur le plan, imprimez la carte d'embarquement ou annulez.</p></div>
+  <div class="note" id="rnote" role="status" style="margin:0 0 1rem"></div>
   <div class="res" id="res"></div>
   <details class="find" id="find">
     <summary>Retrouver une réservation <span>faite sur un autre appareil ou avant d'avoir vidé le navigateur</span></summary>
@@ -422,7 +459,7 @@ html.intro body{overflow:hidden}
 </section>
 
 <section id="faq" class="wrap sec">
-  <h2>Questions fréquentes</h2>
+  <div class="sec-h"><div><span class="kick"><b>06</b> — Questions</span><h2>Questions fréquentes</h2></div><p class="lead">Tout ce qu'il faut savoir avant d'embarquer. Une autre question ? Votre agence vous répond.</p></div>
   <div class="faq">
     <details><summary>Faut-il créer un compte pour réserver ?</summary><p>Non. Choisissez un vol, une place, saisissez le nom du passager : c'est réservé. Un code de réservation vous est remis pour gérer la réservation ensuite.</p></details>
     <details><summary>À quoi sert le code de réservation ?</summary><p>Il prouve que la réservation est la vôtre. Avec le vol et la place, il permet de la modifier, de l'annuler ou de la retrouver sur un autre appareil depuis « Mes réservations ».</p></details>
@@ -434,7 +471,8 @@ html.intro body{overflow:hidden}
 
 <section class="cta" id="cta">
   <svg class="cplane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
-  <h2>Prêt à décoller ?</h2>
+  <span class="kick"><b>Embarquement</b> immédiat</span>
+  <h2 class="grad">Prêt à décoller ?</h2>
   <p>Votre destination, votre siège, en quelques secondes.</p>
   <div class="row"><a class="btn" href="#top">Trouver mon vol</a><a class="btn g" href="/plan.html">Voir le plan de l'avion</a></div>
 </section>
@@ -729,6 +767,8 @@ const Fly = (function(){
   const P = id => $(id), parts = {wl: P('pWingL'), wr: P('pWingR'), en: P('pEng'), tl: P('pTail'), bd: P('pBody'), rf: P('pRoof')};
   const seg = (p, a, b) => clamp((p - a)/(b - a), 0, 1), ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2;
   const ZONES = [['Avant', 1, 8], ['Milieu', 9, 16], ['Arrière', 17, 24]];
+  /* Décollage au début du défilement (mêmes bornes que js/3d/envol3d.js), puis la suite du plan-séquence */
+  const TAKEOFF = .2, CRUISE = .225, rest = p => p < CRUISE ? 0 : (p - CRUISE)/(1 - CRUISE);
   let cap = 0, data = {rows: 24, letters: ['A','B','C','D','E','F'], taken: [], flight: null}, gauges = '';
   const gauge = (l1, v1, u1, l2, v2, u2) => {
     const k = [l1, v1, l2, v2].join('|'); if (k === gauges) return; gauges = k;
@@ -762,23 +802,29 @@ const Fly = (function(){
       s += '<rect class="pl-seat' + (set.has((i + 1) + l) ? ' t' : '') + '" x="' + (xs[j] || 176) + '" y="' + (133 + i*step).toFixed(1) + '" width="' + w + '" height="' + h + '" rx="1.6"/>';
     });
     g.innerHTML = s;
+    gauges = ''; update();   // légendes et jauges à jour dès l'arrivée des vraies places, sans attendre un défilement
   }
   cabin(24, ['A','B','C','D','E','F'], []);
   function zoneFree(z){ const t = new Set(data.taken); let n = 0; for (let r = z[1]; r <= z[2]; r++) data.letters.forEach(l => { if (!t.has(r + l)) n++; }); return n; }
   function update(){
     const r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight;
-    const p = still ? .5 : clamp(-r.top/(span || 1), 0, 1);
+    const p = clamp(-r.top/(span || 1), 0, 1), q = rest(p);
     window.BVFly.p = p;
     pin.style.setProperty('--fp', p.toFixed(4));
     /* repli SVG : l'avion est assemblé, le toit s'efface pendant la visite de la cabine */
-    const o = ease(seg(p, .22, .3));
+    const o = ease(seg(q, .22, .3));
     parts.rf.style.opacity = 1 - o;
-    const c = still ? 1 : p < .24 ? 0 : p < .62 ? 1 : 2;
+    const c = p < TAKEOFF ? 0 : q < .24 ? 1 : q < .62 ? 2 : 3;
     if (c !== cap){ caps[cap].classList.remove('on'); caps[c].classList.add('on'); cap = c; }
     /* jauges et légende selon l'étape */
-    if (c === 0) gauge('Altitude', '11\u202f000', 'm', 'Vitesse', '830', 'km/h');
-    else if (c === 1){
-      const z = ZONES[p < .37 ? 0 : p < .49 ? 1 : 2], n = zoneFree(z);
+    if (c === 0){
+      /* décollage : vitesse jusqu'à la rotation (~280 km/h), puis montée vers l'altitude de croisière */
+      const v = Math.round(Math.pow(seg(p, 0, .1), .8)*280 + seg(p, .1, TAKEOFF)*270), alt = Math.round(Math.pow(seg(p, .1, TAKEOFF), 1.6)*3200/50)*50;
+      gauge('Altitude', alt.toLocaleString('fr-FR'), 'm', 'Vitesse', String(v), 'km/h');
+    }
+    else if (c === 1) gauge('Altitude', '11\u202f000', 'm', 'Vitesse', '830', 'km/h');
+    else if (c === 2){
+      const z = ZONES[q < .37 ? 0 : q < .49 ? 1 : 2], n = zoneFree(z);
       gauge('Zone', z[0], '', 'Places libres', String(n), '/ ' + ((z[2] - z[1] + 1)*data.letters.length));
       const txt = 'Zone ' + z[0].toLowerCase() + ', rangées ' + z[1] + ' à ' + z[2] + ' : ' + n + ' place' + (n > 1 ? 's' : '') + ' libre' + (n > 1 ? 's' : '') + (data.flight ? ' sur le vol ' + data.flight.id : '') + '. En vert les places libres, en rose les places prises.';
       if ($('flyCabin').textContent !== txt) $('flyCabin').textContent = txt;

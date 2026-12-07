@@ -84,6 +84,7 @@ function loop(now) {
   w.setInside(k > .5); hb.set(k);
   w.tick(dt, 60);
   w.render();
+  w.adapt(dt);
   if (!document.hidden && visible) raf = requestAnimationFrame(loop);
 }
 if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) kick(); }).observe(stage);

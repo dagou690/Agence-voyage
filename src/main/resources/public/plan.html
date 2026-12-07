@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#081A30">
+<meta name="theme-color" content="#07080A">
 <script>try{var t=localStorage.getItem("bv_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <title>Baobab Voyages – Plan de l'avion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/css/site.css">
 <style>
 body.sub{padding-top:0;overflow-x:hidden}
@@ -48,13 +48,11 @@ h1{font-size:clamp(1.5rem,3vw,2.3rem)}
 .kbd-hint{font-size:.82rem;color:var(--mute);text-align:center;padding-inline:var(--pad)}
 .kbd-hint kbd{font:600 .75rem var(--body);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:.35rem;padding:.05rem .35rem;background:var(--glass)}
 @media (hover:none){.kbd-hint{display:none}}
-/* Cabine 3D : le canevas remplace l'avion dessiné ; « Plan 2D » revient au plan accessible au clavier */
-.stage.three{overflow:hidden;border-block:1px solid var(--line)}
+/* Cabine 3D : le canevas remplace l'avion dessiné (le plan 2D ne sert que de repli sans WebGL) */
+.stage.three{overflow:hidden;margin-inline:var(--pad);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--hi)}
 .stage.three .pbox{display:none}
-.stage.three.flat .pbox{display:block}
-.stage.three.flat .gl3d,.stage.three.flat .hublot,.stage.three.flat .seat-tip,.stage.three.flat .hb-bar{display:none!important}
-.stage.three:not(.flat)~.kbd-hint .k2d{display:none}
-.stage.three.flat~.kbd-hint .k3d,.stage:not(.three)~.kbd-hint .k3d{display:none}
+.stage.three~.kbd-hint .k2d{display:none}
+.stage:not(.three)~.kbd-hint .k3d{display:none}
 
 /* Panneau de réservation : bandeau centré en bas de l'écran */
 .side{width:min(64rem,calc(100% - 2*var(--pad)));margin:0 auto;padding:1.2rem 1.6rem 1.3rem;max-height:40vh;overflow:auto;display:flex;justify-content:center;
@@ -87,7 +85,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem}dt{color:var(--m
 :root[data-theme="light"] .fus{box-shadow:0 1.2rem 2.4rem rgba(12,44,96,.22),inset 0 0 0 .15rem #fff,0 0 0 1px rgba(12,44,96,.2)}
 :root[data-theme="light"] .wing{background:linear-gradient(#B7C6DA,#8FA5C3)}
 @media (max-width:760px){
-  .side{padding:1rem;max-height:48vh}
+  .stage.three{flex:none;height:min(72vh,34rem)}
+  .side{padding:1rem;max-height:none}
   .sd{grid-template-columns:1fr}
   .ff{grid-template-columns:1fr}
 }
@@ -100,7 +99,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem}dt{color:var(--m
   <div class="top">
     <div><h1>Plan de l'avion</h1><div id="net" role="status" style="font-size:.92rem;color:var(--mute);margin-top:.5rem"></div></div>
     <div><label for="flight">Vol</label><select id="flight"></select></div>
-    <div class="row"><button class="btn g" id="findSeat" type="button">Trouver une place libre</button><button class="btn g" id="mode" type="button" hidden aria-pressed="false">Plan 2D</button></div>
+    <div class="row"><button class="btn g" id="findSeat" type="button">Trouver une place libre</button></div>
     <div class="stats" aria-live="polite">
       <span><i style="background:var(--free)"></i><b id="nFree">0</b> libres</span>
       <span><i style="background:var(--taken)"></i><b id="nTaken">0</b> occupées</span>
@@ -111,7 +110,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem}dt{color:var(--m
   <div class="stage" id="stage" aria-label="Plan de l'avion, vue de dessus">
     <div class="pbox" id="pbox"><div class="plane" id="plane"><div class="wing u"></div><div class="wing d"></div><div class="fus" id="fus" role="group" aria-label="Sièges : flèches pour se déplacer, Entrée pour choisir"><div class="cock"></div></div></div></div>
   </div>
-  <p class="kbd-hint"><span class="k3d">Cliquez sur un siège de la cabine. Au clavier, passez en « Plan 2D ». </span><span class="k2d">Au clavier : <kbd>Tab</kbd> jusqu'au plan, <kbd>←</kbd><kbd>→</kbd> rangées, <kbd>↑</kbd><kbd>↓</kbd> sièges, <kbd>Entrée</kbd> pour choisir.</span></p>
+  <p class="kbd-hint"><span class="k3d">Cliquez sur un siège de la cabine, ou laissez-nous trouver une place libre.</span><span class="k2d">Au clavier : <kbd>Tab</kbd> jusqu'au plan, <kbd>←</kbd><kbd>→</kbd> rangées, <kbd>↑</kbd><kbd>↓</kbd> sièges, <kbd>Entrée</kbd> pour choisir.</span></p>
 
   <aside class="side" id="side" aria-live="polite"></aside>
 </main>
@@ -212,19 +211,10 @@ window.BVPlan = {
   state: () => ({rows: ROWS, letters: LETTERS, taken: [...taken], mine: Object.keys(mine).filter(k => k.startsWith(fid + ':')).map(k => k.split(':')[1]), sel}),
   pick: id => { sel = cursor = id; editing = false; editData = null; draw(); panel(); }
 };
-const is3d = () => window.BVCabin3D && !$('stage').classList.contains('flat');
+const is3d = () => !!window.BVCabin3D;
 const seatView = id => is3d() ? '<button class="btn g" id="sv" type="button">Vue depuis ce siège</button>' : '';
 function bindSeatView(id){ const b = $('sv'); if (b) b.onclick = () => { BVCabin3D.view(id); $('stage').scrollIntoView({behavior: 'smooth', block: 'center'}); }; }
-addEventListener('bvcabin3d', () => {
-  const m = $('mode'); m.hidden = false;
-  m.onclick = () => {
-    const flat = $('stage').classList.toggle('flat');
-    m.textContent = flat ? 'Vue 3D' : 'Plan 2D'; m.setAttribute('aria-pressed', flat);
-    if (flat){ if (BVCabin3D.inSeat) BVCabin3D.back(); fit(); const s = seats[sel] || seats[cursor] || seats['1' + LETTERS[0]]; if (s) s.focus(); }
-    panel();
-  };
-  panel();
-});
+addEventListener('bvcabin3d', () => panel());
 /* Flèches : ← → changent de rangée, ↑ ↓ de siège dans la rangée, Début/Fin vont aux extrémités */
 $('fus').addEventListener('keydown', e => {
   const id = e.target.dataset && e.target.dataset.id; if (!id) return;

@@ -70,11 +70,25 @@
     const f = document.createElement('footer');
     f.className = 'site-f';
     f.innerHTML =
-      '<div><b>Baobab Voyages</b>Agence de voyages distribuée, Abidjan.</div>' +
+      '<div><b>Baobab Voyages</b>Agence de voyages distribuée, Abidjan.<br>Places synchronisées en direct entre toutes nos agences.</div>' +
       '<div><b>Réserver</b><a href="/#vols">Vols</a><a href="/plan.html">Plan de l\u2019avion</a><a href="/#reservations">Mes réservations</a></div>' +
       '<div><b>Équipe</b><a href="/pilotes.html">Espace agence et pilotes</a></div>' +
-      (onHome ? '<small style="grid-column:1/-1;font-size:.8rem">Modèle 3D de l’A320 : projet FlightGear, via <a style="display:inline;margin:0" href="https://github.com/Flightradar24/fr24-3d-models" rel="noopener">Flightradar24/fr24-3d-models</a>, licence GPL-2.0.</small>' : '');
+      '<div class="f-word" aria-hidden="true">Baobab</div>' +
+      '<div class="f-legal"><span>\u00a9 ' + new Date().getFullYear() + ' Baobab Voyages \u00b7 Abidjan</span>' +
+      (onHome ? '<span>Modèle 3D de l\u2019A320 : projet FlightGear, via <a href="https://github.com/Flightradar24/fr24-3d-models" rel="noopener">Flightradar24/fr24-3d-models</a>, licence GPL-2.0.</span>' : '') + '</div>';
     document.body.appendChild(f);
+  }
+
+  /* Tuiles bento : le halo suit le pointeur (variables --mx / --my lues par .tile::before) */
+  function spotlight(){
+    if (!matchMedia('(hover:hover)').matches) return;
+    document.addEventListener('pointermove', e => {
+      const t = e.target.closest && e.target.closest('.tile');
+      if (!t) return;
+      const r = t.getBoundingClientRect();
+      t.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, {passive: true});
   }
 
   /* En-tête : se resserre dès qu'on défile ; sur l'accueil, la rubrique visible est surlignée */
@@ -267,6 +281,7 @@
   addEventListener('scroll', () => headerState(window.scrollY || 0), {passive: true});
   addEventListener('resize', () => headerState(window.scrollY || 0));
   decodeHeadings();
+  spotlight();
 
   window.BV = {$, esc, call, session, mine, theme, headerState, toast, ask, busy, day, pass, iata, loadPhotos(){ /* plus de photo : le nouveau design est dessiné */ }};
 })();

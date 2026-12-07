@@ -55,6 +55,7 @@ public class Main {
         app.post("/api/flights/{id}/reservations", ctx -> {
             String fid = ctx.pathParam("id");
             BookReq b = ctx.bodyAsClass(BookReq.class);
+            if (b == null) { err(ctx, 400, "Requete invalide."); return; }
             if (!Database.flightExists(fid)) { err(ctx, 404, "Vol inconnu."); return; }
             if (!Database.validSeat(b.seat)) { err(ctx, 400, "Place invalide."); return; }
             if (b.name == null || b.name.isBlank() || b.name.length() > 80) { err(ctx, 400, "Nom du passager invalide."); return; }
@@ -89,6 +90,7 @@ public class Main {
             if (!Database.validSeat(oldSeat)) { err(ctx, 400, "Place invalide."); return; }
 
             ReservationUpdateReq b = ctx.bodyAsClass(ReservationUpdateReq.class);
+            if (b == null) { err(ctx, 400, "Requete invalide."); return; }
             String newSeat = b.seat == null ? oldSeat : b.seat;
             if (!Database.validSeat(newSeat)) { err(ctx, 400, "Nouvelle place invalide."); return; }
             if (b.name != null && (b.name.isBlank() || b.name.length() > 80)) {
@@ -142,7 +144,7 @@ public class Main {
         // ---- Authentification ----
         app.post("/api/login", ctx -> {
             LoginReq b = ctx.bodyAsClass(LoginReq.class);
-            String[] u = b.login == null ? null : Database.user(b.login);
+            String[] u = b == null || b.login == null ? null : Database.user(b.login);
             if (u == null || b.password == null || !BCrypt.checkpw(b.password, u[0])) {
                 err(ctx, 401, "Identifiant ou mot de passe incorrect."); return;
             }
@@ -244,7 +246,7 @@ public class Main {
         app.post("/api/flights/{id}/pilot", ctx -> {
             if (!isStaff(ctx)) { err(ctx, 403, "Reserve au personnel."); return; }
             PilotReq b = ctx.bodyAsClass(PilotReq.class);
-            if (b.pilotId == null) { err(ctx, 400, "Pilote manquant."); return; }
+            if (b == null || b.pilotId == null) { err(ctx, 400, "Pilote manquant."); return; }
             try { Database.assign(ctx.pathParam("id"), b.pilotId); ctx.status(204); }
             catch (Database.ConflictException e) { err(ctx, 409, e.getMessage()); }
         });
@@ -260,7 +262,9 @@ public class Main {
         app.post("/api/unavailabilities", ctx -> {
             Integer pid = myPilotId(ctx);
             if (pid == null) { err(ctx, 403, "Reserve aux pilotes."); return; }
-            try { Database.addUnavailability(pid, ctx.bodyAsClass(DayReq.class).day); ctx.status(204); }
+            DayReq d = ctx.bodyAsClass(DayReq.class);
+            if (d == null || d.day == null) { err(ctx, 400, "Jour manquant."); return; }
+            try { Database.addUnavailability(pid, d.day); ctx.status(204); }
             catch (Database.ConflictException e) { err(ctx, 409, e.getMessage()); }
         });
         app.delete("/api/unavailabilities/{day}", ctx -> {
@@ -340,8 +344,15 @@ public class Main {
         }
 
         app.exception(Exception.class, (e, ctx) -> {
+            // Corps JSON illisible ou mal forme : erreur du client, pas du serveur.
+            for (Throwable t = e; t != null; t = t.getCause())
+                if (t instanceof com.fasterxml.jackson.core.JsonProcessingException
+                        || (t instanceof NullPointerException && String.valueOf(t.getMessage()).startsWith("readValue("))) {
+                    err(ctx, 400, "Requete invalide."); return;   // corps vide, "null" ou JSON invalide
+                }
+            // Le detail reste dans le journal du serveur, il n'est pas renvoye au navigateur.
             e.printStackTrace();
-            ctx.status(500).json(Map.of("error", "Erreur serveur : " + e.getMessage()));
+            err(ctx, 500, "Erreur serveur. Reessayez dans un instant.");
         });
         System.out.println("Agence demarree sur http://localhost:" + port);
     }

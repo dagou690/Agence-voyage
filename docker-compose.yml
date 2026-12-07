@@ -1,0 +1,67 @@
+# Baobab Voyages – deux agences qui se synchronisent, chacune avec sa base PostgreSQL.
+#   cp .env.example .env      (puis renseigner les mots de passe et BV_AGENCY_KEY)
+#   docker compose up --build
+#   Agence 1 : http://localhost:7070   Agence 2 : http://localhost:7071
+#   PostgreSQL (pgAdmin, DBeaver...) : localhost:5433, bases agence1 et agence2
+# Les valeurs communes (clé, mots de passe, durée de session) viennent de .env ;
+# ce qui distingue chaque agence est fixé ci-dessous.
+
+x-agence: &agence
+  build: .
+  image: baobab-voyages
+  restart: unless-stopped
+  env_file:
+    - path: .env
+      required: false
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: baobab-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${BV_DB_USER:-baobab}
+      POSTGRES_PASSWORD: ${BV_DB_PASSWORD:-baobab}
+      POSTGRES_DB: agence1
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "127.0.0.1:5433:5432"   # accessible depuis ce poste uniquement
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d agence1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  agence1:
+    <<: *agence
+    container_name: baobab-agence1
+    environment:
+      BV_AGENCY_ID: agence1
+      BV_PEERS: http://agence2:7070
+      BV_DEMO_DATA: "true"
+      BV_DB_URL: jdbc:postgresql://postgres:5432/agence1
+      BV_DB_USER: ${BV_DB_USER:-baobab}
+      BV_DB_PASSWORD: ${BV_DB_PASSWORD:-baobab}
+    ports:
+      - "7070:7070"
+
+  agence2:
+    <<: *agence
+    container_name: baobab-agence2
+    environment:
+      BV_AGENCY_ID: agence2
+      BV_PEERS: http://agence1:7070
+      BV_DEMO_DATA: "false"
+      BV_DB_URL: jdbc:postgresql://postgres:5432/agence2
+      BV_DB_USER: ${BV_DB_USER:-baobab}
+      BV_DB_PASSWORD: ${BV_DB_PASSWORD:-baobab}
+    ports:
+      - "7071:7070"
+
+volumes:
+  pg-data:

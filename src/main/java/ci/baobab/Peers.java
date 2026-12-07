@@ -20,7 +20,7 @@ public class Peers {
 
     static String agencyId = "agence1";
     static final List<String> urls = new ArrayList<>();
-    static final String KEY = "baobab-interne";   // secret partage entre agences
+    static String KEY = Config.DEMO_KEY;   // secret partage entre agences (BV_AGENCY_KEY)
     static final ObjectMapper JSON = new ObjectMapper();
     static final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofMillis(600)).build();
 

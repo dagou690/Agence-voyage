@@ -10,7 +10,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class Main {
-    record Session(String login, String role) {}
+    /** Session ouverte par /api/login ; elle expire apres BV_SESSION_HOURS. */
+    record Session(String login, String role, long expiresMs) {}
     public static class LoginReq { public String login; public String password; }
     public static class BookReq { public String seat; public String name; public String phone; public String email; }
     public static class ReservationUpdateReq { public String seat; public String name; public String phone; public String email; }
@@ -20,17 +21,40 @@ public class Main {
     public static class DayReq { public String day; }
 
     static final Map<String, Session> sessions = new ConcurrentHashMap<>();
+    static long sessionMs = 8 * 3_600_000L;
+    /* Essais rates par adresse IP : 5 connexions en 10 min, 20 codes de reservation en 10 min */
+    static final Throttle loginTries = new Throttle(5, 10 * 60_000L);
+    static final Throttle codeTries = new Throttle(20, 10 * 60_000L);
 
     public static void main(String[] args) {
-        int port = args.length > 0 ? Integer.parseInt(args[0]) : 7070;
-        String dbFile = args.length > 1 ? args[1] : "agence1.db";
-        Peers.agencyId = args.length > 2 ? args[2] : "agence1";
-        if (args.length > 3) for (String u : args[3].split(",")) if (!u.isBlank()) Peers.urls.add(u.trim());
-        // Seule la premiere agence charge les reservations de demonstration (sinon les agences auraient les memes places).
-        Database.init(dbFile, Peers.agencyId.equals("agence1"));
+        Config cfg = new Config(args);
+        Peers.agencyId = cfg.agencyId;
+        Peers.urls.addAll(cfg.peers);
+        Peers.KEY = cfg.agencyKey;
+        sessionMs = cfg.sessionMs;
+        Database.credentials(cfg.dbUser, cfg.dbPassword);
+        Database.init(cfg.dbUrl != null ? cfg.dbUrl : cfg.dbPath, cfg.demoData, cfg.staffPassword, cfg.pilotPassword);
+        System.out.println("Base de donnees : " + Database.describe());
+        cfg.warnings();
 
         // Jetty traite chaque requete dans un thread d'un pool : le serveur est concurrent.
-        Javalin app = Javalin.create(config -> config.staticFiles.add("/public", Location.CLASSPATH)).start(port);
+        Javalin app = Javalin.create(config -> config.staticFiles.add("/public", Location.CLASSPATH)).start(cfg.port);
+
+        // ---- Etat de l'agence (sonde de sante Docker) ----
+        app.get("/api/health", ctx -> {
+            Database.flights();   // verifie que la base repond
+            ctx.json(Map.of("status", "ok", "agency", Peers.agencyId, "peers", Peers.urls.size()));
+        });
+
+        // ---- Limitation des essais rates (mot de passe, code de reservation) ----
+        app.before("/api/login", ctx -> { if (loginTries.blocked(ctx.ip())) tooMany(ctx, loginTries); });
+        app.after("/api/login", ctx -> { if (ctx.status().getCode() == 401) loginTries.fail(ctx.ip()); });
+        app.before("/api/flights/{id}/reservations/{seat}", ctx -> {
+            if (ctx.header("X-Cancel-Code") != null && codeTries.blocked(ctx.ip())) tooMany(ctx, codeTries);
+        });
+        app.after("/api/flights/{id}/reservations/{seat}", ctx -> {
+            if (ctx.header("X-Cancel-Code") != null && ctx.status().getCode() == 404) codeTries.fail(ctx.ip());
+        });
 
         // ---- Public ----
         app.get("/api/flights", ctx -> ctx.json(Database.flights()));
@@ -149,8 +173,8 @@ public class Main {
                 err(ctx, 401, "Identifiant ou mot de passe incorrect."); return;
             }
             String token = UUID.randomUUID().toString();
-            sessions.put(token, new Session(b.login, u[1]));
-            ctx.json(Map.of("token", token, "role", u[1], "login", b.login));
+            sessions.put(token, new Session(b.login, u[1], System.currentTimeMillis() + sessionMs));
+            ctx.json(Map.of("token", token, "role", u[1], "login", b.login, "expiresInSeconds", sessionMs / 1000));
         });
         app.post("/api/logout", ctx -> { String t = bearer(ctx); if (t != null) sessions.remove(t); ctx.status(204); });
 
@@ -326,6 +350,19 @@ public class Main {
             } catch (Database.ConflictException e) { err(ctx, 409, e.getMessage()); }
         });
 
+        // Menage periodique : sessions expirees et compteurs d'essais anciens.
+        Thread sweeper = new Thread(() -> {
+            while (true) {
+                try {
+                    Thread.sleep(60_000);
+                    long now = System.currentTimeMillis();
+                    sessions.values().removeIf(x -> x.expiresMs() < now);
+                    loginTries.sweep(); codeTries.sweep();
+                } catch (InterruptedException e) { return; }
+            }
+        });
+        sweeper.setDaemon(true); sweeper.start();
+
         // Reverification periodique des reservations faites quand une agence etait injoignable.
         if (!Peers.urls.isEmpty()) {
             Thread t = new Thread(() -> {
@@ -354,7 +391,7 @@ public class Main {
             e.printStackTrace();
             err(ctx, 500, "Erreur serveur. Reessayez dans un instant.");
         });
-        System.out.println("Agence demarree sur http://localhost:" + port);
+        System.out.println("Agence " + cfg.agencyId + " demarree sur http://localhost:" + cfg.port + (cfg.peers.isEmpty() ? "" : " (pairs : " + String.join(", ", cfg.peers) + ")"));
     }
 
     static void err(Context ctx, int code, String msg) { ctx.status(code).json(Map.of("error", msg)); }
@@ -363,14 +400,28 @@ public class Main {
         String h = ctx.header("Authorization");
         return (h != null && h.startsWith("Bearer ")) ? h.substring(7) : null;
     }
-    static Session session(Context ctx) { String t = bearer(ctx); return t == null ? null : sessions.get(t); }
+    static Session session(Context ctx) {
+        String t = bearer(ctx); if (t == null) return null;
+        Session s = sessions.get(t);
+        if (s != null && s.expiresMs() < System.currentTimeMillis()) { sessions.remove(t); return null; }
+        return s;
+    }
+    /** Refus temporaire apres trop d'essais rates ; skip() evite d'executer la route. */
+    static void tooMany(Context ctx, Throttle t) {
+        ctx.header("Retry-After", String.valueOf(t.retryAfter(ctx.ip())));
+        err(ctx, 429, "Trop d'essais. Reessayez dans quelques minutes.");
+        ctx.skipRemainingHandlers();
+    }
     static boolean isStaff(Context ctx) { Session s = session(ctx); return s != null && s.role().equals("personnel"); }
     static Integer myPilotId(Context ctx) throws java.sql.SQLException {
         Session s = session(ctx);
         return (s == null || !s.role().equals("pilote")) ? null : Database.pilotIdByLogin(s.login());
     }
     static boolean internalOk(Context ctx) {
-        if (Peers.KEY.equals(ctx.header("X-Agency-Key"))) return true;
+        // comparaison en temps constant : la duree de la reponse ne revele rien de la cle
+        String got = ctx.header("X-Agency-Key");
+        if (got != null && java.security.MessageDigest.isEqual(
+                got.getBytes(java.nio.charset.StandardCharsets.UTF_8), Peers.KEY.getBytes(java.nio.charset.StandardCharsets.UTF_8))) return true;
         err(ctx, 403, "Acces interne refuse."); return false;
     }
     static Set<String> allTaken(String fid, List<String> offline) throws java.sql.SQLException {

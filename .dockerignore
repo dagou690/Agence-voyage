@@ -1,0 +1,15 @@
+# Rien de tout cela n'est utile à la construction de l'image
+.git
+.gitignore
+.vscode
+.idea
+target
+*.db
+*.db-journal
+.env
+.env.*
+!.env.example
+src/main/frontend/node_modules
+Dockerfile
+docker-compose.yml
+README.md

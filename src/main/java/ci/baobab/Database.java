@@ -4,14 +4,31 @@ import org.mindrot.jbcrypt.BCrypt;
 import java.sql.*;
 import java.util.*;
 
-/** Acces a la base via JDBC. Une connexion par operation : simple et sur en concurrence. */
+/**
+ * Acces a la base via JDBC. Une connexion par operation : simple et sur en concurrence.
+ * Deux moteurs : SQLite (un fichier, par defaut) ou PostgreSQL (URL jdbc:postgresql://...).
+ * Le SQL est commun ; seules la creation des tables et la detection des doublons different.
+ */
 public class Database {
     private static String url;
+    private static boolean pg;
+    private static String dbUser, dbPassword;
     private static boolean demoReservations = true;
+    private static String staffPassword = "agence2026", pilotPassword = "cockpit";
     public static final int ROWS = 24;
     public static final String[] LETTERS = {"A", "B", "C", "D", "E", "F"};
 
+    /** Identifiants PostgreSQL (BV_DB_USER / BV_DB_PASSWORD). Inutile pour SQLite. */
+    public static void credentials(String user, String password) { dbUser = user; dbPassword = password; }
+
+    /** Nom du moteur et de la base, sans identifiants : pour les messages de demarrage. */
+    public static String describe() {
+        return pg ? "PostgreSQL " + url.replaceFirst("^jdbc:postgresql://", "").replaceFirst("[?].*$", "")
+                  : "SQLite " + url.substring("jdbc:sqlite:".length());
+    }
+
     public static Connection conn() throws SQLException {
+        if (pg) return dbUser == null ? DriverManager.getConnection(url) : DriverManager.getConnection(url, dbUser, dbPassword);
         Connection c = DriverManager.getConnection(url);
         try (Statement s = c.createStatement()) {
             s.execute("PRAGMA foreign_keys=ON");
@@ -20,26 +37,36 @@ public class Database {
         return c;
     }
 
-    public static void init(String dbFile, boolean demo) {
-        demoReservations = demo;
-        url = "jdbc:sqlite:" + dbFile;
+    public static void init(String dbFile, boolean demo) { init(dbFile, demo, staffPassword, pilotPassword); }
+
+    /**
+     * target : chemin d'un fichier SQLite, ou URL JDBC complete (jdbc:postgresql://hote:5432/base).
+     * staffPw / pilotPw : mots de passe des comptes du personnel et des pilotes (BV_STAFF_PASSWORD, BV_PILOT_PASSWORD).
+     */
+    public static void init(String target, boolean demo, String staffPw, String pilotPw) {
+        demoReservations = demo; staffPassword = staffPw; pilotPassword = pilotPw;
+        url = target.startsWith("jdbc:") ? target : "jdbc:sqlite:" + target;
+        pg = url.startsWith("jdbc:postgresql:");
+        String serial = pg ? "SERIAL PRIMARY KEY" : "INTEGER PRIMARY KEY";          // id auto-incremente
+        String stamp = pg ? "TIMESTAMP DEFAULT CURRENT_TIMESTAMP" : "TEXT DEFAULT CURRENT_TIMESTAMP";
         try (Connection c = conn(); Statement s = c.createStatement()) {
             s.execute("CREATE TABLE IF NOT EXISTS flights(id TEXT PRIMARY KEY, route TEXT NOT NULL, departure TEXT NOT NULL)");
             s.execute("CREATE TABLE IF NOT EXISTS users(login TEXT PRIMARY KEY, pw_hash TEXT NOT NULL, role TEXT NOT NULL)");
             // La cle primaire (flight_id, seat) interdit physiquement la double reservation d'une place.
             s.execute("CREATE TABLE IF NOT EXISTS reservations(" +
                     "flight_id TEXT NOT NULL REFERENCES flights(id), seat TEXT NOT NULL, " +
-                    "passenger_name TEXT NOT NULL, phone TEXT, email TEXT, cancel_code TEXT NOT NULL, created_ms INTEGER NOT NULL DEFAULT 0, verified INTEGER NOT NULL DEFAULT 1, " +
-                    "created_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(flight_id, seat))");
-            s.execute("CREATE TABLE IF NOT EXISTS pilots(id INTEGER PRIMARY KEY, name TEXT NOT NULL, login TEXT UNIQUE)");
+                    "passenger_name TEXT NOT NULL, phone TEXT, email TEXT, cancel_code TEXT NOT NULL, created_ms BIGINT NOT NULL DEFAULT 0, verified INTEGER NOT NULL DEFAULT 1, " +
+                    "created_at " + stamp + ", PRIMARY KEY(flight_id, seat))");
+            s.execute("CREATE TABLE IF NOT EXISTS pilots(id " + serial + ", name TEXT NOT NULL, login TEXT UNIQUE)");
             // Un vol a au plus un pilote, et un pilote ne peut avoir qu'un vol par jour (contrainte UNIQUE).
             s.execute("CREATE TABLE IF NOT EXISTS assignments(flight_id TEXT PRIMARY KEY REFERENCES flights(id), " +
                     "pilot_id INTEGER NOT NULL REFERENCES pilots(id), day TEXT NOT NULL, UNIQUE(pilot_id, day))");
             s.execute("CREATE TABLE IF NOT EXISTS unavailabilities(pilot_id INTEGER NOT NULL REFERENCES pilots(id), " +
                     "day TEXT NOT NULL, PRIMARY KEY(pilot_id, day))");
             seed(c);
+            syncPasswords(c);
         } catch (SQLException e) {
-            throw new RuntimeException("Initialisation de la base impossible", e);
+            throw new RuntimeException("Initialisation de la base impossible (" + describe() + ") : " + e.getMessage(), e);
         }
     }
 
@@ -73,18 +100,33 @@ public class Database {
             }
         }
         try (PreparedStatement pu = c.prepareStatement("INSERT INTO users VALUES(?,?,?)")) {
-            pu.setString(1, "agent");  pu.setString(2, BCrypt.hashpw("agence2026", BCrypt.gensalt())); pu.setString(3, "personnel"); pu.executeUpdate();
-            pu.setString(1, "pilote"); pu.setString(2, BCrypt.hashpw("cockpit", BCrypt.gensalt()));    pu.setString(3, "pilote");    pu.executeUpdate();
+            pu.setString(1, "agent");  pu.setString(2, BCrypt.hashpw(staffPassword, BCrypt.gensalt())); pu.setString(3, "personnel"); pu.executeUpdate();
+            pu.setString(1, "pilote"); pu.setString(2, BCrypt.hashpw(pilotPassword, BCrypt.gensalt()));    pu.setString(3, "pilote");    pu.executeUpdate();
         }
         String[][] pil = {{"Cdt Konan Brou", "pilote"}, {"Cdt Mariam Sylla", "pilote2"}, {"Cdt Herve Gnahore", "pilote3"}};
         try (PreparedStatement pp = c.prepareStatement("INSERT INTO pilots(name, login) VALUES(?,?)");
-             PreparedStatement pu2 = c.prepareStatement("INSERT OR IGNORE INTO users VALUES(?,?,?)")) {
+             PreparedStatement pu2 = c.prepareStatement("INSERT INTO users VALUES(?,?,?) ON CONFLICT DO NOTHING")) {
             for (String[] p : pil) {
                 pp.setString(1, p[0]); pp.setString(2, p[1]); pp.executeUpdate();
-                pu2.setString(1, p[1]); pu2.setString(2, BCrypt.hashpw("cockpit", BCrypt.gensalt())); pu2.setString(3, "pilote"); pu2.executeUpdate();
+                pu2.setString(1, p[1]); pu2.setString(2, BCrypt.hashpw(pilotPassword, BCrypt.gensalt())); pu2.setString(3, "pilote"); pu2.executeUpdate();
             }
         }
         System.out.println("Base initialisee avec des donnees de demonstration.");
+    }
+
+    /** Les mots de passe configures font foi : une base deja creee est mise a jour au demarrage. */
+    private static void syncPasswords(Connection c) throws SQLException {
+        List<String[]> change = new ArrayList<>();
+        try (Statement s = c.createStatement(); ResultSet r = s.executeQuery("SELECT login, pw_hash, role FROM users")) {
+            while (r.next()) {
+                String want = r.getString(3).equals("personnel") ? staffPassword : pilotPassword;
+                if (!BCrypt.checkpw(want, r.getString(2))) change.add(new String[]{r.getString(1), BCrypt.hashpw(want, BCrypt.gensalt())});
+            }
+        }
+        try (PreparedStatement p = c.prepareStatement("UPDATE users SET pw_hash=? WHERE login=?")) {
+            for (String[] u : change) { p.setString(1, u[1]); p.setString(2, u[0]); p.executeUpdate(); }
+        }
+        if (!change.isEmpty()) System.out.println("Mots de passe mis a jour pour " + change.size() + " compte(s).");
     }
 
     public static List<Map<String, Object>> flights() throws SQLException {
@@ -114,6 +156,13 @@ public class Database {
 
     public static class SeatTakenException extends Exception {}
 
+    /** Violation d'une cle primaire ou d'une contrainte UNIQUE (code SQL standard 23505 sous PostgreSQL). */
+    static boolean duplicate(SQLException e) {
+        if ("23505".equals(e.getSQLState())) return true;
+        String m = String.valueOf(e.getMessage());
+        return m.contains("PRIMARYKEY") || m.contains("UNIQUE");
+    }
+
     static String newCode() { return UUID.randomUUID().toString().substring(0, 8); }
 
     public static boolean validSeat(String s) {
@@ -140,8 +189,7 @@ public class Database {
             p.executeUpdate();
             return code;
         } catch (SQLException e) {
-            String m = String.valueOf(e.getMessage());
-            if (m.contains("PRIMARYKEY") || m.contains("UNIQUE")) throw new SeatTakenException();
+            if (duplicate(e)) throw new SeatTakenException();
             throw e;
         }
     }
@@ -211,8 +259,7 @@ public class Database {
                 return createdMs;
             } catch (SQLException e) {
                 try { c.rollback(); } catch (SQLException rollback) { e.addSuppressed(rollback); }
-                String message = String.valueOf(e.getMessage());
-                if (message.contains("PRIMARYKEY") || message.contains("UNIQUE")) throw new SeatTakenException();
+                if (duplicate(e)) throw new SeatTakenException();
                 throw e;
             }
         }
@@ -298,7 +345,7 @@ public class Database {
                 try (PreparedStatement p = c.prepareStatement("INSERT INTO assignments(flight_id,pilot_id,day) VALUES(?,?,?)")) {
                     p.setString(1, flightId); p.setInt(2, pilotId); p.setString(3, day); p.executeUpdate();
                 } catch (SQLException e) {
-                    if (String.valueOf(e.getMessage()).contains("UNIQUE")) throw new ConflictException("Ce pilote a deja un vol ce jour-la.");
+                    if (duplicate(e)) throw new ConflictException("Ce pilote a deja un vol ce jour-la.");
                     throw e;
                 }
                 c.commit();
@@ -454,7 +501,7 @@ public class Database {
         try (Connection c = conn(); PreparedStatement chk = c.prepareStatement("SELECT 1 FROM assignments WHERE pilot_id=? AND day=?")) {
             chk.setInt(1, pilotId); chk.setString(2, day);
             try (ResultSet r = chk.executeQuery()) { if (r.next()) throw new ConflictException("Vous etes deja affecte a un vol ce jour-la."); }
-            try (PreparedStatement p = c.prepareStatement("INSERT OR IGNORE INTO unavailabilities VALUES(?,?)")) {
+            try (PreparedStatement p = c.prepareStatement("INSERT INTO unavailabilities VALUES(?,?) ON CONFLICT DO NOTHING")) {
                 p.setInt(1, pilotId); p.setString(2, day); p.executeUpdate();
             }
         }

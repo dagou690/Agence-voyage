@@ -118,8 +118,10 @@ function frame(now) {
   ground.visible = onGround; w.setCruise(!onGround);
   if (onGround) {
     const roll = Math.pow(seg(p, 0, TAKEOFF), 1.8) * 1500;
-    runTex.offset.y = -(roll / TILE) % 1;
-    grassTex.offset.y = -(roll / 100) % 1;
+    /* le nez pointe vers -z : le sol doit glisser vers +z, d'où un décalage de texture croissant
+       (un décalage décroissant faisait avancer la piste avec l'avion, qui semblait reculer) */
+    runTex.offset.y = (roll / TILE) % 1;
+    grassTex.offset.y = (roll / 100) % 1;
     placeLamps(roll);
     ground.position.set(0, GEAR - Math.pow(seg(p, .1, TAKEOFF), 1.5) * 90, 0);
     w.ac.rotation.x = seg(p, .085, .115) * MathUtils.degToRad(10) * (1 - .3 * seg(p, .15, TAKEOFF));

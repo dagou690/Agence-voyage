@@ -1,11 +1,16 @@
 package ci.baobab;
 
 import java.io.File;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Configuration de l'agence. Ordre de priorite : argument de la ligne de commande, puis variable
@@ -79,8 +84,32 @@ public final class Config {
 
     private static String decode(String s) { return URLDecoder.decode(s, StandardCharsets.UTF_8); }
 
+    /** Variables du fichier .env du dossier courant (lancement sans Docker). Une vraie variable d'environnement reste prioritaire. */
+    private static final Map<String, String> DOTENV = loadDotenv(Path.of(".env"));
+
+    static Map<String, String> loadDotenv(Path file) {
+        Map<String, String> m = new HashMap<>();
+        if (!Files.isRegularFile(file)) return m;
+        try {
+            for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                line = line.strip();
+                if (line.startsWith("export ")) line = line.substring(7).strip();
+                int eq = line.indexOf('=');
+                if (line.isEmpty() || line.startsWith("#") || eq < 1) continue;
+                String v = line.substring(eq + 1).strip();
+                if (v.length() >= 2 && (v.startsWith("\"") && v.endsWith("\"") || v.startsWith("'") && v.endsWith("'")))
+                    v = v.substring(1, v.length() - 1);
+                m.put(line.substring(0, eq).strip(), v);
+            }
+        } catch (IOException e) {
+            System.out.println("ATTENTION : fichier .env illisible (" + e.getMessage() + ").");
+        }
+        return m;
+    }
+
     private static String env(String name, String def) {
         String v = System.getenv(name);
+        if (v == null || v.isBlank()) v = DOTENV.get(name);
         return v == null || v.isBlank() ? def : v.trim();
     }
     private static String pick(String[] args, int i, String envName, String def) {

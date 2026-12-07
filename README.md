@@ -50,7 +50,7 @@ Pour démarrer plus d'agences, donner à chacune un port et un fichier de base d
 
 ## Configuration par variables d'environnement
 
-Chaque paramètre peut aussi venir d'une variable d'environnement. Un argument passé en ligne de commande reste prioritaire. Le fichier [.env.example](.env.example) documente toutes les variables : le copier en `.env` et remplacer les valeurs.
+Chaque paramètre peut aussi venir d'une variable d'environnement ou du fichier `.env` à la racine du projet, lu automatiquement au démarrage. Ordre de priorité : argument de la ligne de commande, variable du terminal, puis `.env`. Le fichier [.env.example](.env.example) documente toutes les variables : le copier en `.env` et y mettre les vraies valeurs. `.env` est ignoré par git ; `.env.example` est publié et ne doit contenir aucun secret.
 
 | Variable | Rôle | Valeur par défaut |
 | --- | --- | --- |
@@ -67,6 +67,19 @@ Chaque paramètre peut aussi venir d'une variable d'environnement. Un argument p
 | `BV_SESSION_HOURS` | Durée d'une session connectée | `8` |
 
 Les tables sont créées automatiquement au premier démarrage, sur SQLite comme sur PostgreSQL. **Chaque agence doit avoir sa propre base** (`agence1`, `agence2`…) : c'est ce qui en fait des agences distinctes qui se synchronisent par le réseau.
+
+Exemple avec une base hébergée (Neon, Supabase…) : coller l'URL de connexion fournie par l'hébergeur dans `.env`, puis lancer `mvn exec:java`.
+
+```
+BV_DB_URL=postgresql://utilisateur:motdepasse@ep-xxxx.neon.tech/agence1?sslmode=require
+```
+
+Pour une deuxième agence, créer une deuxième base chez l'hébergeur (par exemple `agence2`) et la passer dans le terminal de cette agence ; la variable du terminal remplace celle de `.env` :
+
+```powershell
+$env:BV_DB_URL = "postgresql://utilisateur:motdepasse@ep-xxxx.neon.tech/agence2?sslmode=require"
+mvn exec:java "-Dexec.args=7071 agence2.db agence2 http://localhost:7070"
+```
 
 Exemple avec un PostgreSQL déjà installé sur le poste (après `CREATE DATABASE agence1;`) :
 
